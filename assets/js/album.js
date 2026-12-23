@@ -11,6 +11,9 @@
 		return;
 	}
 
+	page.classList.add('is-js');
+	page.setAttribute('data-ready', '1');
+
 	var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 	/* Copy link and Share ------------------------------------------------- */

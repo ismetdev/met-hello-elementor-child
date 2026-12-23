@@ -233,7 +233,7 @@ function met_hello_child_render_gallery( $atts ) {
 	ob_start();
 	?>
 	<div class="met-gallery" data-count="<?php echo esc_attr( (string) $count ); ?>" data-total="<?php echo esc_attr( (string) count( $albums ) ); ?>" data-i18n="<?php echo esc_attr( (string) wp_json_encode( $i18n ) ); ?>">
-		<script>document.currentScript.parentNode.className+=' is-js';</script>
+		<script>(function(r){r.className+=' is-js';setTimeout(function(){if(!r.hasAttribute('data-ready')){r.className=r.className.replace(' is-js','');}},3000);})(document.currentScript.parentNode);</script>
 
 		<div class="met-gallery__toolbar" role="search">
 			<div class="met-gallery__search">

@@ -32,7 +32,12 @@ Commits stay local. No push, tag, release or deploy until the owner approves the
 - **Not changed:** `grid`, `list`, `album` output, News, CSR and Home HTML (compared byte for byte, only the LiteSpeed timestamp differs), MetCPT, the leadership motion file.
 - **Local only:** test posts and generated photos carry the meta `_met_seed` and are deleted at the end. Page 168 on local was switched to the new layout (backup of the old data kept).
 - **Live steps after install** (site lead): set Page 168 shortcode to `[met_posts category="gallery" layout="gallery" count="12"]`, container Full Width with zero padding; fill album date, venue, photo IDs and Facebook links; tick Feature this album on one album.
-- **Rollback:** reinstall 1.12.6 or restore the old shortcode on Page 168. Photo meta can stay, 1.12.6 ignores it.
+- **Rollback:** do not reinstall 1.12.6. It would undo the Property Management rename and the homepage activities change. The site lead zips the live theme folder before the install and restores from that zip. Photo meta can stay, older code ignores it.
+- **Review fix round (same day, still 1.13.0, local only):**
+  - The zip had `.mcp.json` (it holds an Authorization header). `.mcp.json` and `.env*` are now excluded in `release.yml` and in the local build. The final zip holds no dotfile.
+  - Photo grid: every photo is 3:2. `is-d2` and `is-d4` are gone. The last row may be part filled, aligned left. 6 photos use 3 columns, 8 use 4, both without a lead photo. Phone: a last photo that spans two columns also spans two rows.
+  - Fail-safe: if the main script has not set `data-ready` within 3 seconds, `is-js` is removed and everything shows.
+  - Gallery hero uses Geist. Album page background is white. Old Facebook-only album: button and text line up with the cover. `single.php` gallery post: 40px under the button. "More albums" shows the photo count on phone.
 
 ---
 

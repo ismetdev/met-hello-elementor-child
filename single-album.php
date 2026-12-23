@@ -32,36 +32,30 @@ while ( have_posts() ) :
 	/* translators: 1: photo number, 2: number of photos. */
 	$met_photo_label = __( 'Photo %1$d of %2$d', 'met-hello-child' );
 
-	// How the grid is laid out, so it never has an empty hole. See assets/css/album.css.
+	// How the grid is laid out. Every photo is 3:2. The last row may be part filled,
+	// aligned left. Desktop: 1 to 4 photos use that many columns, 6 uses 3, 8 uses 4,
+	// and every other count from 5 up has a 2x2 lead photo. Phone: 2 columns, and from
+	// 3 photos a full width lead photo. See assets/css/album.css.
 	$met_lead_m = $met_total >= 3;
-	$met_lead_d = $met_total >= 5;
-	$met_grid   = 'met-photos met-photos--' . ( $met_total <= 4 ? 'n' . $met_total : 'many' );
+	$met_lead_d = $met_total >= 5 && ! in_array( $met_total, array( 6, 8 ), true );
+	if ( $met_total <= 4 ) {
+		$met_size = 'n' . $met_total;
+	} else {
+		$met_size = 6 === $met_total ? 'n6' : 'many';
+	}
+	$met_grid = 'met-photos met-photos--' . $met_size;
 	if ( $met_lead_m ) {
 		$met_grid .= ' has-lead-m';
 	}
 	if ( $met_lead_d ) {
 		$met_grid .= ' has-lead-d';
 	}
-	$met_span_d = array(); // Index => class, desktop last row.
-	$met_span_m = array(); // Index => class, phone last row.
-	if ( $met_lead_d ) {
-		$met_rest = ( $met_total - 1 - 4 ) % 4;
-		if ( 1 === $met_rest ) {
-			$met_span_d[ $met_total - 1 ] = 'is-d4';
-		} elseif ( 2 === $met_rest ) {
-			$met_span_d[ $met_total - 1 ] = 'is-d2';
-			$met_span_d[ $met_total - 2 ] = 'is-d2';
-		} elseif ( 3 === $met_rest ) {
-			$met_span_d[ $met_total - 3 ] = 'is-d2';
-		}
-	}
-	if ( $met_lead_m && 1 === ( $met_total - 1 ) % 2 ) {
-		$met_span_m[ $met_total - 1 ] = 'is-m2';
-	}
+	// On phone, an odd last photo spans both columns, and two rows so it stays 3:2.
+	$met_last_wide = $met_lead_m && 1 === ( $met_total - 1 ) % 2;
 	?>
 
-	<main id="content" <?php post_class( 'site-main met-view met-album' ); ?>>
-		<script>document.currentScript.parentNode.className+=' is-js';</script>
+	<main id="content" <?php post_class( $met_total > 0 ? 'site-main met-view met-album' : 'site-main met-view met-album met-album--cover' ); ?>>
+		<script>(function(r){r.className+=' is-js';setTimeout(function(){if(!r.hasAttribute('data-ready')){r.className=r.className.replace(' is-js','');}},3000);})(document.currentScript.parentNode);</script>
 
 		<header class="met-album-hero">
 			<div class="container met-album-hero__inner">
@@ -131,11 +125,8 @@ while ( have_posts() ) :
 									$met_alt = sprintf( __( '%1$s, photo %2$d', 'met-hello-child' ), $met_title, $met_index + 1 );
 								}
 								$met_li = 'met-photos__item';
-								if ( isset( $met_span_d[ $met_index ] ) ) {
-									$met_li .= ' ' . $met_span_d[ $met_index ];
-								}
-								if ( isset( $met_span_m[ $met_index ] ) ) {
-									$met_li .= ' ' . $met_span_m[ $met_index ];
+								if ( $met_last_wide && $met_index === $met_total - 1 ) {
+									$met_li .= ' is-m2';
 								}
 								$met_data = '';
 								if ( $met_index >= 21 ) {
@@ -202,11 +193,13 @@ while ( have_posts() ) :
 		<?php if ( '' !== $met_album['url'] ) : ?>
 			<div class="met-album__external">
 				<div class="container">
+					<div class="met-album__narrow">
 					<a class="met-album__fb" href="<?php echo esc_url( $met_album['url'] ); ?>" target="_blank" rel="noopener noreferrer">
 						<?php echo esc_html( met_hello_child_album_button_label( $met_album['url'] ) ); ?>
 						<?php echo met_hello_child_gallery_icon( 'link' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- trusted static SVG. ?>
 						<span class="screen-reader-text"><?php esc_html_e( '(opens in a new tab)', 'met-hello-child' ); ?></span>
 					</a>
+					</div>
 				</div>
 			</div>
 		<?php endif; ?>
@@ -214,8 +207,10 @@ while ( have_posts() ) :
 		<?php if ( '' !== $met_text ) : ?>
 			<section class="met-album__text">
 				<div class="container">
-					<div class="met-album__prose">
-						<?php echo wp_kses_post( $met_text ); ?>
+					<div class="met-album__narrow">
+						<div class="met-album__prose">
+							<?php echo wp_kses_post( $met_text ); ?>
+						</div>
 					</div>
 				</div>
 			</section>

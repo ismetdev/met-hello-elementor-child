@@ -232,8 +232,9 @@
 	background: var(--met-cream);
 }
 
-/* Rows have one fixed height, so a photo that spans two rows or columns stays 3:2
-   and the grid has no holes. Browsers without container units keep per-photo 3:2. */
+/* Rows have one fixed height, so a photo that spans two rows and two columns stays
+   3:2. The last row may be part filled, aligned left. Browsers without container
+   units keep per-photo 3:2. */
 @supports (width: 1cqw) {
 	.met-photos:not(.met-photos--n1) {
 		grid-auto-rows: calc((100cqw - (var(--cols) - 1) * var(--g)) / var(--cols) / 1.5);
@@ -279,6 +280,7 @@
 
 	.met-photos .is-m2 {
 		grid-column: span 2;
+		grid-row: span 2;
 	}
 
 	.is-js [data-album-photos]:not(.is-open) [data-xm] {
@@ -310,21 +312,14 @@
 		--cols: 2;
 	}
 
-	.met-photos--n3 {
+	.met-photos--n3,
+	.met-photos--n6 {
 		--cols: 3;
 	}
 
 	.met-photos.has-lead-d .met-photos__item:first-child {
 		grid-column: span 2;
 		grid-row: span 2;
-	}
-
-	.met-photos .is-d2 {
-		grid-column: span 2;
-	}
-
-	.met-photos .is-d4 {
-		grid-column: span 4;
 	}
 
 	.is-js [data-album-photos]:not(.is-open) [data-xd] {
@@ -344,8 +339,19 @@
 
 /* External album button ---------------------------------------------------- */
 
+body.met-hello-child-fullwidth .site-main.met-album {
+	background: #fff;
+}
+
 .met-album__external {
 	padding: 36px 0 0;
+}
+
+/* An album with a cover and no photos: the button and text line up with the
+   cover's left edge. */
+.met-album--cover .met-album__narrow {
+	max-width: 960px;
+	margin: 0 auto;
 }
 
 .met-album .met-album__fb {
@@ -429,6 +435,10 @@
 
 .met-album__more {
 	padding: 64px 0 80px;
+}
+
+.met-gcard__count {
+	color: var(--met-ink-soft);
 }
 
 .met-album .met-album__moretitle {

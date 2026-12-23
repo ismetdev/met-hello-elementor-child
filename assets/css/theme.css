@@ -172,7 +172,7 @@ body.met-hello-child-fullwidth .site-main.met-view {
 .met-single .post-back:hover{color:var(--gold-text);}
 .met-single .post-back:hover svg{transform:translateX(-3px);}
 /* External photo album button (single.php, D46). */
-.met-single .post-album{max-width:var(--reading);margin:var(--space-6) auto 0;}
+.met-single .post-album{max-width:var(--reading);margin:var(--space-6) auto 40px;}
 /* keep this selector above .post-body__inner a (0,2,1). */
 .met-single .post-body__inner .post-album__link{display:inline-flex;align-items:center;gap:var(--space-3);min-height:52px;padding:var(--space-3) var(--space-6);border-radius:999px;background:var(--petrol);color:#fff;font-weight:600;font-size:var(--text-base);text-decoration:none;border:1.5px solid var(--petrol);transition:background var(--t-fast) var(--ease),transform var(--t-fast) var(--ease);}
 .met-single .post-body__inner .post-album__link:focus-visible{outline:3px solid var(--gold-text);outline-offset:3px;}

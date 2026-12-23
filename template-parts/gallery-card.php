@@ -64,7 +64,7 @@ $met_img = met_hello_child_album_image(
 			<?php endif; ?>
 			<?php if ( 'more' === $met_variant ) : ?>
 				<?php if ( $met_chip ) : ?>
-					<span class="met-gcard__venue"><?php echo esc_html( $met_chip['label'] ); ?></span>
+					<span class="met-gcard__count"><?php echo esc_html( $met_chip['label'] ); ?></span>
 				<?php endif; ?>
 			<?php elseif ( '' !== $met_album['venue'] ) : ?>
 				<span class="met-gcard__venue"><?php echo esc_html( $met_album['venue'] ); ?></span>

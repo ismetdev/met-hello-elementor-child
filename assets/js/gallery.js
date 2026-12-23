@@ -11,6 +11,9 @@
 		return;
 	}
 
+	root.classList.add('is-js');
+	root.setAttribute('data-ready', '1');
+
 	var i18n = {};
 	try {
 		i18n = JSON.parse(root.getAttribute('data-i18n') || '{}');

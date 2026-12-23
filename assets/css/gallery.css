@@ -591,6 +591,13 @@ body.met-gallery-page .met-view .met-hero__inner {
 	max-width: var(--container, 1280px);
 }
 
+body.met-gallery-page .met-hero,
+body.met-gallery-page .met-hero .eyebrow,
+body.met-gallery-page .met-hero__title,
+body.met-gallery-page .met-hero__desc {
+	font-family: var(--wp--preset--font-family--sans, "Geist", -apple-system, "Segoe UI", sans-serif);
+}
+
 body.met-gallery-page .met-hero__inner > *,
 .met-album-hero__inner > * {
 	animation: met-rise 0.9s var(--met-ease) backwards;
