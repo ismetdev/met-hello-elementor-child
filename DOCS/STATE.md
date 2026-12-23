@@ -3,17 +3,17 @@
 Where the project stands today. Update when the shipped version, the open work, or
 the environment changes.
 
-Last updated: 2026-11-14
+Last updated: 2026-12-23
 
 ## At a glance
 
 | | |
 |---|---|
 | Shipped version | **1.12.5**, tag `v1.12.5` (latest). 1.12.4 (2026-11-21) added the site settings for addresses, category slugs and company slugs. 1.12.5 (2026-11-24) fixed the tender and career back links and a repeated career excerpt. 1.12.3 changed the company name strings. Builds on **1.12.0** (2026-08-12), the homepage rebuild. The never-tagged 1.8.0 to 1.10.0 work was folded into 1.11.0 |
-| Local version | **1.12.5**, same as the release. Nothing unreleased |
+| Local version | **1.13.0**, built and tested on local, committed, NOT tagged or released. Live runs 1.12.6 plus the 21 Dec edits (now in the repo as 1.12.7). See the PROJECT_LOG entry for 2026-12-23 |
 | Staging status | **v2.iiumholdings.com.my runs 1.12.3**, with Hello Elementor 3.5.2 and MetCPT 1.7.0. Header chrome on, footer toggle off (footer from Header Footer Elementor), homepage is an Elementor page as the front page. Presented to the Group MD/CEO on 2026-08-11 |
 | In progress | Nothing. The main site install is done by Web Engineer Main |
-| Main site | Still on Astra. Plan: rehearse on a LocalWP copy, then go live on 2026-11-16 on 1.12.3, no new release before that |
+| Main site | Live since November 2026 on this theme (1.12.6 plus the 21 Dec edits), Hello Elementor 3.5.2, MetCPT 1.8.0, WordPress 7.1.5, PHP 8.5.14. Gallery is Page 168 at `/gallery/` |
 | Repository | https://github.com/ismetdev/met-hello-elementor-child (public) |
 | Branch | `main` |
 | Tags | `v1.4.0`, `v1.4.1`, `v1.4.2`, `v1.5.0`, `v1.6.0`, `v1.7.0`, `v1.7.1`, `v1.7.2`, `v1.11.0`, `v1.11.1`, `v1.12.0`, `v1.12.1`, `v1.12.2`, `v1.12.3`, `v1.12.4`, `v1.12.5` (1.8.0 to 1.10.0 folded into 1.11.0, never tagged separately) |
@@ -64,6 +64,7 @@ Elementor pages, or the MetCPT custom post types.
 | Block content patterns | [assets/css/patterns.css](../assets/css/patterns.css) | Added 1.9.0. Component styles for block-authored Page bodies, scoped under `.met-page`, reading theme.json properties directly. Loads only on Pages that render through page.php |
 | Post listing shortcode | [inc/listing.php](../inc/listing.php), [template-parts/listing-card.php](../template-parts/listing-card.php), [assets/css/listing.css](../assets/css/listing.css) | Added 1.11.0. `[met_posts]` renders a token-styled list of Posts by category slug, for use in an Elementor Shortcode widget. Slug, not term ID, so it survives the move to staging. See [DECISIONS D44](DECISIONS.md#d44) |
 | External photo albums | [inc/albums.php](../inc/albums.php) | Added 1.11.0. `_met_album_url` post meta plus a "View the full album" button in `single.php`. Photos stay on Facebook; WordPress holds the pointer. See [DECISIONS D46](DECISIONS.md#d46) |
+| Gallery and album pages | [inc/gallery.php](../inc/gallery.php), [single-album.php](../single-album.php), [template-parts/gallery-card.php](../template-parts/gallery-card.php), [assets/css/gallery.css](../assets/css/gallery.css), [assets/css/album.css](../assets/css/album.css), [assets/js/gallery.js](../assets/js/gallery.js), [assets/js/album.js](../assets/js/album.js) | Added 1.13.0, not released. `layout="gallery"` listing, album page, photo viewer. See [DECISIONS D51](DECISIONS.md#d51) |
 | `<main>` landmark on Elementor Pages | [inc/setup.php](../inc/setup.php) | Added 1.8.0. Elementor's own page templates printed none. See D27 |
 | Auto-update pipeline | [inc/updater.php](../inc/updater.php), [release.yml](../.github/workflows/release.yml) | Shipped 1.4.0, verified by the 1.4.1 release |
 

@@ -20,6 +20,22 @@ transcripts, moved to the archive with those entries.
 
 ---
 
+## 2026-12-23: v1.13.0 gallery redesign (built, tested on local, NOT released)
+
+Commits stay local. No push, tag, release or deploy until the owner approves the hand-over.
+
+- **Sync first.** The 8 files edited on live on 21 Dec are committed on their own (Property Management rename, homepage activities whitelist, asset version 1.12.7). [D50](DECISIONS.md#d50).
+- **Album data** in `inc/albums.php`: date, venue, featured, read-only photo count, `met_hello_child_get_album()`.
+- **Gallery listing** `[met_posts layout="gallery"]`: search, year buttons (select over 6 years), live count, featured album, show more, no-match state, redirect of `/gallery/page/N/`.
+- **Album page** `single-album.php` with the photo grid (no holes at any count), Copy link, Share, text, More albums. **Viewer** in `assets/js/album.js`.
+- **single.php:** gallery posts go back to the Gallery page and show a large "on Facebook" button first. New setting: Gallery page address.
+- **Not changed:** `grid`, `list`, `album` output, News, CSR and Home HTML (compared byte for byte, only the LiteSpeed timestamp differs), MetCPT, the leadership motion file.
+- **Local only:** test posts and generated photos carry the meta `_met_seed` and are deleted at the end. Page 168 on local was switched to the new layout (backup of the old data kept).
+- **Live steps after install** (site lead): set Page 168 shortcode to `[met_posts category="gallery" layout="gallery" count="12"]`, container Full Width with zero padding; fill album date, venue, photo IDs and Facebook links; tick Feature this album on one album.
+- **Rollback:** reinstall 1.12.6 or restore the old shortcode on Page 168. Photo meta can stay, 1.12.6 ignores it.
+
+---
+
 ## 2026-11-24: v1.12.5 back links and career excerpt
 
 v1.12.4 was released on 2026-11-21 (commit 403ef56). 1.12.5 adds `inc/metcpt-fixes.php` and changes nothing else.

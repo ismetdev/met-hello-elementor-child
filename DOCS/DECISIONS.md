@@ -1176,6 +1176,15 @@ reuse `met-card` and `met-thumb`.
 on-domain, indexable surface. Sending the card directly to the external album is
 a one-attribute change if that is ever wanted.
 
+**Extended 2026-12-23 (v1.13.0).** An album now also has a date, a venue, a
+featured flag and `_met_album_photos`, a list of attachment IDs. The list is for
+the 17 old albums only, whose 470 photos are already in the media library. It
+points at existing files and never imports or resizes anything, so the reason
+for this decision still holds. New albums stay one featured image plus
+`_met_album_url`. The card still links to the post, never to Facebook. The post
+now shows the Facebook link as a large solid button that says it opens Facebook.
+The photo IDs are filled in by script on live, not by a migration in the theme.
+
 ---
 
 ## D47: the homepage is an Elementor page, built on a shortcode bridge <a id="d47"></a>
@@ -1364,3 +1373,50 @@ articles do not push real activities out. Asset version is 1.12.7.
 **Rule.** Do not edit theme files on the live site. If it happens again, export
 a patch the same way and commit it before any release. See D49 for the four-part
 sweep a division rename needs beyond code.
+
+---
+
+## D51: gallery listing and album page, one helper, no new image sizes <a id="d51"></a>
+
+**Decision (2026-12-23, v1.13.0, owner-approved mockup).** The Gallery page and
+album pages are rebuilt without changing `grid`, `list` or `album` output.
+
+- **New layout, not a change.** `[met_posts layout="gallery"]` has its own query,
+  markup and assets in [inc/gallery.php](../inc/gallery.php). Nothing on live
+  changes until Page 168 is edited.
+- **One helper, no transient.** `met_hello_child_get_album()` returns date,
+  venue, featured flag and photos with fallbacks (album date, then `event_date`,
+  then post date; album venue, then `event_venue`). `met_hello_child_get_albums()`
+  reads up to 200 posts once per request and sorts them in PHP, because the
+  fallback chain cannot be a `meta_query` order. LiteSpeed caches the page, so a
+  transient only adds invalidation risk. Photo IDs are checked in one query.
+- **All albums are in the HTML.** JS only hides and shows. Without JS every album
+  and photo is reachable. The first screen is set by `count`.
+- **No new image sizes.** Cards use `medium_large` and `large` (the featured block
+  adds core `1536`). They keep the original shape, so WordPress writes a real
+  `srcset`. `met-card` is cropped to 16:10 at upload and would give none. CSS
+  crops to 3:2.
+- **Card image fix.** Rules start with `.met-gallery` or `.met-album`, so they beat
+  `.elementor img { height: auto }` on specificity. No `!important`.
+- **Album template.** `single-album.php` is chosen by `template_include` at
+  priority 1000 (Elementor 11, Essential Addons 999). It applies to a gallery post
+  with at least one valid photo ID, or an old Elementor album
+  (`elementor_header_footer`) with `_met_album_url` and no photos. Deleting the
+  photo meta brings back the old page. Other posts keep `single.php`.
+- **Written text.** On an Elementor post only Text Editor widgets are printed
+  (headings repeat the title or caption photos, icon lists are date and venue).
+  `post_content` of an Elementor post is never read. Tags are cut to a short safe
+  list, so inline styles go. Other posts use `the_content()`.
+- **No holes in the photo grid.** Rows have one fixed height (container query
+  units), so a photo that spans two rows stays 3:2. The first photo spans 2x2
+  from 5 photos on desktop and from 3 on phone. The last row is filled by
+  spanning its photos. 21 photos (phone 11) show first, which fills the rows.
+- **Hero edge.** The Page Hero inner box had `max-width: 74ch` and `margin: auto`,
+  so its text sat inside the 1280px container. On the Gallery page only
+  (body class `met-gallery-page`) it now uses the container width.
+- **Gallery page container.** Page 168's Elementor container must be Full Width
+  with zero padding. The gallery brings its own 1280px frame and padding.
+- **Scope.** `met_hello_child_is_styled_view()` is not widened. Gallery assets load
+  only when the page prints the layout or is an album page.
+- **Motion.** The curve and the rise keyframe come from the live leadership motion
+  file (Management 142, Board 138), which stays on live and is not in the theme.
