@@ -1335,3 +1335,32 @@ infrastructure", IMSC's "sharing infrastructure, diagnostic imaging", were
 left as written. Only the exact division-name occurrences (the heading
 "Infrastructure" and the three-item "education, infrastructure, and
 healthcare" list phrase) were replaced.
+
+---
+
+## D50: Facilities is renamed to Property Management, edited on live first <a id="d50"></a>
+
+**Decision (2026-12-21, owner instruction, found 2026-12-23).** The division
+"Facilities" is now "Property Management". The change was made by hand on the
+live site and brought back into the repo on 2026-12-23 as its own commit, so a
+release does not undo it.
+
+**What changed.** The sector slug in `met_hello_child_sectors()` is
+`property-management`. The label, the footer link (`/business/#property-management`),
+the Careers card text and the CSS classes (`met-cdot--`, `met-co-card--`,
+`met-home__empty--`) follow. The `theme.json` colour slug stays
+`sector-facilities`, only its display name changed. This keeps every colour
+reference valid. It supersedes [D49](#d49) for the label and slug.
+
+**Legacy aliases.** `facilities` and `infrastructure` map to
+`property-management` in `met_hello_child_sanitize_sector()`. Saved `_met_sector`
+meta of `facilities` is read as `property-management`. The eyebrow parser also
+accepts "facilities" and "property management". No database migration is needed.
+
+**Same commit, unrelated to the rename.** The homepage activities strip now reads
+only `activities`, `events`, `csr`, `news` and `press-releases`, so general
+articles do not push real activities out. Asset version is 1.12.7.
+
+**Rule.** Do not edit theme files on the live site. If it happens again, export
+a patch the same way and commit it before any release. See D49 for the four-part
+sweep a division rename needs beyond code.
