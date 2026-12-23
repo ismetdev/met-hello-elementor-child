@@ -56,9 +56,9 @@ function met_hello_child_business_parent_id() {
  */
 function met_hello_child_sector_label( $sector ) {
 	$labels = array(
-		'education'  => __( 'Education', 'met-hello-child' ),
+		'education'           => __( 'Education', 'met-hello-child' ),
 		'property-management' => __( 'Property Management', 'met-hello-child' ),
-		'healthcare' => __( 'Healthcare', 'met-hello-child' ),
+		'healthcare'          => __( 'Healthcare', 'met-hello-child' ),
 	);
 
 	return isset( $labels[ $sector ] ) ? $labels[ $sector ] : '';
