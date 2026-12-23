@@ -348,7 +348,7 @@
 	background-color: color-mix(in srgb, var(--wp--preset--color--sector-education) 12%, var(--wp--preset--color--surface));
 }
 
-.met-home__empty--facilities {
+.met-home__empty--property-management {
 	background-color: color-mix(in srgb, var(--wp--preset--color--sector-facilities) 12%, var(--wp--preset--color--surface));
 }
 
@@ -908,7 +908,7 @@
 	background: var(--wp--preset--color--sector-education);
 }
 
-.met-cdot--facilities {
+.met-cdot--property-management {
 	background: var(--wp--preset--color--sector-facilities);
 }
 
@@ -980,7 +980,7 @@
 	background: var(--wp--preset--color--sector-education);
 }
 
-.met-co-card--facilities .met-co-badge {
+.met-co-card--property-management .met-co-badge {
 	background: var(--wp--preset--color--sector-facilities);
 }
 
@@ -1048,7 +1048,7 @@
 	background: var(--wp--preset--color--sector-education);
 }
 
-.met-co-card--facilities::before {
+.met-co-card--property-management::before {
 	background: var(--wp--preset--color--sector-facilities);
 }
 

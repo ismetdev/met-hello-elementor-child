@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return string[]
  */
 function met_hello_child_sectors() {
-	return array( 'education', 'facilities', 'healthcare' );
+	return array( 'education', 'property-management', 'healthcare' );
 }
 
 /**
@@ -57,7 +57,7 @@ function met_hello_child_business_parent_id() {
 function met_hello_child_sector_label( $sector ) {
 	$labels = array(
 		'education'  => __( 'Education', 'met-hello-child' ),
-		'facilities' => __( 'Facilities', 'met-hello-child' ),
+		'property-management' => __( 'Property Management', 'met-hello-child' ),
 		'healthcare' => __( 'Healthcare', 'met-hello-child' ),
 	);
 
@@ -72,6 +72,9 @@ function met_hello_child_sector_label( $sector ) {
  */
 function met_hello_child_sanitize_sector( $value ) {
 	$value = sanitize_key( $value );
+	if ( 'facilities' === $value || 'infrastructure' === $value ) {
+		$value = 'property-management'; // Legacy alias.
+	}
 
 	return in_array( $value, met_hello_child_sectors(), true ) ? $value : '';
 }
@@ -95,6 +98,9 @@ function met_hello_child_get_page_sector( $post_id ) {
 	}
 
 	$saved = get_post_meta( $post_id, '_met_sector', true );
+	if ( 'facilities' === $saved ) {
+		$saved = 'property-management'; // Legacy alias.
+	}
 	if ( in_array( $saved, met_hello_child_sectors(), true ) ) {
 		return $saved;
 	}
@@ -120,8 +126,8 @@ function met_hello_child_sector_from_eyebrow( $eyebrow ) {
 
 	$eyebrow = strtolower( $eyebrow );
 
-	if ( false !== strpos( $eyebrow, 'infrastructure' ) ) {
-		return 'facilities';
+	if ( false !== strpos( $eyebrow, 'infrastructure' ) || false !== strpos( $eyebrow, 'facilities' ) || false !== strpos( $eyebrow, 'property management' ) ) {
+		return 'property-management';
 	}
 
 	foreach ( met_hello_child_sectors() as $sector ) {

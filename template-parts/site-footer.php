@@ -158,8 +158,8 @@ $met_socials = array(
 							'label' => __( 'Education', 'met-hello-child' ),
 						),
 						array(
-							'url'   => home_url( '/business/#facilities' ),
-							'label' => __( 'Facilities', 'met-hello-child' ),
+							'url'   => home_url( '/business/#property-management' ),
+							'label' => __( 'Property Management', 'met-hello-child' ),
 						),
 						array(
 							'url'   => home_url( '/business/#healthcare' ),

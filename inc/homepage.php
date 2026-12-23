@@ -181,6 +181,18 @@ function met_hello_child_get_newsroom_posts( $count = 5 ) {
 		'numberposts' => (int) $count,
 	);
 
+	// Homepage activities strip: whitelist of activity-type categories, so general-knowledge articles never crowd out real activities.
+	$allowed = array();
+	foreach ( array( 'activities', 'events', 'csr', 'news', 'press-releases' ) as $allowed_slug ) {
+		$allowed_term = get_category_by_slug( $allowed_slug );
+		if ( $allowed_term ) {
+			$allowed[] = (int) $allowed_term->term_id;
+		}
+	}
+	if ( $allowed ) {
+		$args['category__in'] = $allowed;
+	}
+
 	$excluded = array();
 	foreach ( array( met_hello_child_category_slug( 'announcements' ), met_hello_child_category_slug( 'wishes' ) ) as $slug ) {
 		$term = get_category_by_slug( $slug );
