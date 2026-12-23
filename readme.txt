@@ -80,6 +80,36 @@ Maintenance during WordPress updates (drop-in):
 
 == Changelog ==
 
+= 1.13.0 =
+* New: Gallery page redesign. `[met_posts category="gallery" layout="gallery"]`
+  prints every album sorted by album date, with search, year filter, a live
+  count, a featured album and "Show more albums". The `grid`, `list` and
+  `album` layouts are unchanged. `/gallery/page/N/` redirects to `/gallery/`
+  once the layout is on the page.
+* New: album page (`single-album.php`) for gallery posts that have photos in the
+  media library, and for old Elementor albums with a Facebook link. Hero, photo
+  grid, "Show all photos", Copy link, Share, written text and "More albums".
+  Deleting the photo meta brings the old page back.
+* New: photo viewer (a `<dialog>`) with keyboard, swipe, Back button and
+  thumbnails. Vanilla JS, loaded only on album pages.
+* New: album fields in the "External album" box: album date, venue, feature
+  this album, and a read-only photo count (`_met_album_photos`, filled by
+  script). Dates fall back to the event date, then the post date.
+* New: "Gallery page address" setting in Customize (default /gallery/).
+* Change: on a gallery post, "Back to Gallery" goes to the Gallery page, and
+  "View the full album on Facebook" is a larger solid button shown first.
+* New files: inc/gallery.php, single-album.php, template-parts/gallery-card.php,
+  template-parts/gallery-featured.php, assets/css/gallery.css,
+  assets/css/album.css, assets/js/gallery.js, assets/js/album.js.
+
+= 1.12.7 =
+* Change: the "Facilities" division is now "Property Management" (label, slug,
+  footer link, Careers card text, CSS classes). `facilities` and
+  `infrastructure` stay as aliases. Edited on the live site on 21 Dec 2026 and
+  brought back into the repo.
+* Change: the homepage activities strip reads only the activities, events, csr,
+  news and press-releases categories.
+
 = 1.12.6 =
 * Fix: pages no longer print two meta description tags. When Yoast SEO is
   active, the parent theme's excerpt-based description tag is turned off, so

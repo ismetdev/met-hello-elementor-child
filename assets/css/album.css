@@ -1,0 +1,736 @@
+/**
+ * Album page (single-album.php): hero, photo grid, external link, text, more
+ * albums, and the photo viewer dialog (assets/js/album.js).
+ *
+ * Loaded only on album pages, after gallery.css (cards, buttons, motion).
+ */
+
+/* Hero --------------------------------------------------------------------- */
+
+.met-album-hero {
+	position: relative;
+	background: var(--met-petrol);
+	color: #fff;
+	padding: 28px 0 32px;
+}
+
+.met-album-hero::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: var(--pattern-light) center / 60px 104px;
+	pointer-events: none;
+}
+
+.met-album .met-album-hero__inner {
+	position: relative;
+	max-width: var(--container, 1280px);
+}
+
+.met-album .met-album-hero__back {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 44px;
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--met-gold-soft);
+	text-decoration: none;
+}
+
+.met-album-hero__back svg {
+	width: 16px;
+	height: 16px;
+}
+
+.met-album .met-album-hero__back:hover {
+	color: #fff;
+}
+
+.met-album .met-album-hero__back:focus-visible,
+.met-album .met-album-btn:focus-visible,
+.met-album-sharemenu a:focus-visible {
+	outline: 2px solid var(--met-gold-soft);
+	outline-offset: 3px;
+}
+
+.met-album .met-album-hero__title {
+	max-width: 22em;
+	margin: 6px 0 0;
+	font-family: inherit;
+	font-size: 28px;
+	font-weight: 700;
+	line-height: 1.12;
+	letter-spacing: -0.025em;
+	color: #fff;
+}
+
+.met-album-hero__row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px 24px;
+	margin-top: 20px;
+}
+
+.met-album .met-album-hero__meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px 10px;
+	margin: 0;
+	font-size: 15px;
+	line-height: 1.5;
+	color: rgba(255, 255, 255, 0.86);
+}
+
+.met-album-hero__sep {
+	color: rgba(255, 255, 255, 0.5);
+}
+
+.met-album-actions {
+	position: relative;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+}
+
+.met-album-share {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+}
+
+.met-album .met-album-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+	margin: 0;
+	padding: 0 20px;
+	border: 1.5px solid rgba(255, 255, 255, 0.55);
+	border-radius: 999px;
+	background: transparent;
+	color: #fff;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1;
+	cursor: pointer;
+	transition: background-color 0.3s var(--met-ease), border-color 0.3s var(--met-ease);
+}
+
+.met-album .met-album-btn:hover {
+	background: rgba(255, 255, 255, 0.12);
+	border-color: #fff;
+	color: #fff;
+}
+
+.met-album-btn svg {
+	width: 16px;
+	height: 16px;
+}
+
+/* Copy and Share need JS. Without it, the share links print as plain icons. */
+.met-album:not(.is-js) .met-album-btn {
+	display: none;
+}
+
+.met-album-sharemenu {
+	display: flex;
+	gap: 4px;
+}
+
+.met-album-sharemenu a {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	border-radius: 10px;
+	color: #fff;
+}
+
+.met-album-sharemenu svg {
+	width: 18px;
+	height: 18px;
+}
+
+.is-js .met-album-sharemenu {
+	position: absolute;
+	right: 0;
+	top: calc(100% + 8px);
+	z-index: 5;
+	display: none;
+	padding: 6px;
+	border-radius: 14px;
+	background: #fff;
+	box-shadow: 0 12px 32px rgba(8, 34, 38, 0.28);
+}
+
+.is-js .met-album-sharemenu.is-open {
+	display: flex;
+}
+
+.is-js .met-album-sharemenu a {
+	color: var(--met-ink);
+}
+
+.is-js .met-album-sharemenu a:hover {
+	background: var(--met-cream);
+}
+
+.is-js .met-album-sharemenu a:focus-visible {
+	outline-color: var(--met-gold-text);
+}
+
+@media (min-width: 700px) {
+	.met-album-hero {
+		padding: 32px 0 44px;
+	}
+
+	.met-album .met-album-hero__title {
+		font-size: clamp(34px, 3.6vw, 46px);
+	}
+
+	.met-album .met-album-hero__meta {
+		font-size: 16px;
+	}
+}
+
+/* Photo grid --------------------------------------------------------------- */
+
+.met-album__photos {
+	padding: 24px 0 8px;
+}
+
+.met-photos-wrap {
+	container-type: inline-size;
+}
+
+.met-photos {
+	--cols: 2;
+	--g: 8px;
+	display: grid;
+	grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+	gap: var(--g);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.met-photos--n1 {
+	--cols: 1;
+}
+
+.met-photos__item {
+	position: relative;
+	aspect-ratio: 3 / 2;
+	margin: 0;
+	border-radius: 10px;
+	overflow: hidden;
+	background: var(--met-cream);
+}
+
+/* Rows have one fixed height, so a photo that spans two rows or columns stays 3:2
+   and the grid has no holes. Browsers without container units keep per-photo 3:2. */
+@supports (width: 1cqw) {
+	.met-photos:not(.met-photos--n1) {
+		grid-auto-rows: calc((100cqw - (var(--cols) - 1) * var(--g)) / var(--cols) / 1.5);
+	}
+
+	.met-photos:not(.met-photos--n1) .met-photos__item {
+		aspect-ratio: auto;
+	}
+}
+
+.met-album .met-photos__link {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+.met-album .met-photos__link img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	max-width: none;
+	object-fit: cover;
+	transition: transform 0.6s var(--met-ease);
+}
+
+.met-album .met-photos__link:focus-visible {
+	outline: 3px solid var(--met-gold-text);
+	outline-offset: -3px;
+}
+
+@media (hover: hover) {
+	.met-album .met-photos__link:hover img {
+		transform: scale(1.03);
+	}
+}
+
+/* Phone: 2 columns, the first photo full width. */
+@media (max-width: 699px) {
+	.met-photos.has-lead-m .met-photos__item:first-child {
+		grid-column: span 2;
+		grid-row: span 2;
+	}
+
+	.met-photos .is-m2 {
+		grid-column: span 2;
+	}
+
+	.is-js [data-album-photos]:not(.is-open) [data-xm] {
+		display: none;
+	}
+
+	.is-js [data-album-photos]:not(.is-open)[data-more-m="1"] .met-album__showall {
+		display: block;
+	}
+}
+
+@media (min-width: 700px) {
+	.met-album__photos {
+		padding-top: 40px;
+	}
+
+	.met-photos {
+		--g: 12px;
+		--cols: 4;
+	}
+
+	.met-photos--n1 {
+		--cols: 1;
+		max-width: 720px;
+		margin: 0 auto;
+	}
+
+	.met-photos--n2 {
+		--cols: 2;
+	}
+
+	.met-photos--n3 {
+		--cols: 3;
+	}
+
+	.met-photos.has-lead-d .met-photos__item:first-child {
+		grid-column: span 2;
+		grid-row: span 2;
+	}
+
+	.met-photos .is-d2 {
+		grid-column: span 2;
+	}
+
+	.met-photos .is-d4 {
+		grid-column: span 4;
+	}
+
+	.is-js [data-album-photos]:not(.is-open) [data-xd] {
+		display: none;
+	}
+
+	.is-js [data-album-photos]:not(.is-open)[data-more-d="1"] .met-album__showall {
+		display: block;
+	}
+}
+
+.met-album__showall {
+	display: none;
+	margin-top: 36px;
+	text-align: center;
+}
+
+/* External album button ---------------------------------------------------- */
+
+.met-album__external {
+	padding: 36px 0 0;
+}
+
+.met-album .met-album__fb {
+	display: inline-flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 56px;
+	padding: 0 32px;
+	border-radius: 999px;
+	background: var(--met-petrol);
+	color: #fff;
+	font-size: 17px;
+	font-weight: 600;
+	line-height: 1.2;
+	text-decoration: none;
+	transition: background-color 0.3s var(--met-ease);
+}
+
+.met-album .met-album__fb:hover {
+	background: #082226;
+	color: #fff;
+}
+
+.met-album .met-album__fb:focus-visible {
+	outline: 3px solid var(--met-gold-text);
+	outline-offset: 3px;
+}
+
+.met-album__fb svg {
+	flex: none;
+	width: 20px;
+	height: 20px;
+}
+
+/* Cover (album with no photos on this site) -------------------------------- */
+
+.met-album__cover {
+	padding: 32px 0 0;
+}
+
+.met-album__coverframe {
+	max-width: 960px;
+	margin: 0 auto;
+	border-radius: 14px;
+	overflow: hidden;
+	background: var(--met-cream);
+}
+
+.met-album .met-album__coverframe img {
+	display: block;
+	width: 100%;
+	height: auto;
+	max-width: 100%;
+}
+
+/* Written text ------------------------------------------------------------- */
+
+.met-album__text {
+	padding: 48px 0 0;
+}
+
+.met-album__prose {
+	max-width: 760px;
+	font-size: 17px;
+	line-height: 1.8;
+	color: var(--met-ink);
+}
+
+.met-album__prose p {
+	margin: 0 0 1.2em;
+}
+
+.met-album__prose a {
+	color: var(--met-gold-text);
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+/* More albums -------------------------------------------------------------- */
+
+.met-album__more {
+	padding: 64px 0 80px;
+}
+
+.met-album .met-album__moretitle {
+	margin: 0 0 24px;
+	font-family: inherit;
+	font-size: 26px;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	color: var(--met-ink);
+}
+
+.met-album__moregrid {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.met-album__moregrid .met-gallery__item:nth-child(3) {
+	display: none;
+}
+
+.met-album__moregrid .met-gcard__title {
+	font-size: 16px;
+	-webkit-line-clamp: 3;
+}
+
+@media (min-width: 700px) {
+	.met-album__moregrid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 40px 24px;
+	}
+
+	.met-album__moregrid .met-gallery__item:nth-child(3) {
+		display: list-item;
+	}
+
+	.met-album__moregrid .met-gcard__title {
+		font-size: 18px;
+		-webkit-line-clamp: 2;
+	}
+
+	.met-album .met-album__moretitle {
+		font-size: 30px;
+	}
+
+	.met-album__more {
+		padding: 80px 0 104px;
+	}
+}
+
+/* Photo viewer ------------------------------------------------------------- */
+
+html.met-viewer-open {
+	overflow: hidden;
+}
+
+.met-viewer {
+	--met-ease: cubic-bezier(0.28, 0.11, 0.32, 1);
+	position: fixed;
+	inset: 0;
+	display: none;
+	flex-direction: column;
+	width: 100%;
+	height: 100%;
+	max-width: none;
+	max-height: none;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: #061a1d;
+	color: #fff;
+	font-family: var(--wp--preset--font-family--sans, "Geist", -apple-system, "Segoe UI", sans-serif);
+	overflow: hidden;
+}
+
+.met-viewer[open] {
+	display: flex;
+	animation: met-fade 0.35s var(--met-ease) backwards;
+}
+
+.met-viewer::backdrop {
+	background: #061a1d;
+}
+
+.met-viewer *,
+.met-viewer *::before,
+.met-viewer *::after {
+	box-sizing: border-box;
+}
+
+.met-viewer button {
+	font-family: inherit;
+}
+
+.met-viewer__top {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 14px 16px 6px 20px;
+}
+
+.met-viewer__heading {
+	min-width: 0;
+}
+
+.met-viewer__title {
+	margin: 0;
+	overflow: hidden;
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 1.3;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.met-viewer__count {
+	margin: 2px 0 0;
+	font-size: 14px;
+	color: rgba(255, 255, 255, 0.78);
+}
+
+.met-viewer .met-viewer__btn {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	height: 48px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.14);
+	color: #fff;
+	cursor: pointer;
+	transition: background-color 0.3s var(--met-ease);
+}
+
+.met-viewer .met-viewer__btn:hover {
+	background: rgba(255, 255, 255, 0.24);
+}
+
+.met-viewer .met-viewer__btn:focus-visible,
+.met-viewer .met-viewer__thumb:focus-visible {
+	outline: 2px solid #d4a547;
+	outline-offset: 3px;
+}
+
+.met-viewer__btn svg {
+	width: 22px;
+	height: 22px;
+}
+
+.met-viewer__stage {
+	display: grid;
+	flex: 1 1 auto;
+	grid-template-columns: 80px minmax(0, 1fr) 80px;
+	align-items: center;
+	justify-items: center;
+	min-height: 0;
+	touch-action: pan-y;
+}
+
+.met-viewer__figure {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	height: 100%;
+	min-height: 0;
+	margin: 0;
+	padding: 6px 0;
+}
+
+.met-viewer .met-viewer__img {
+	display: block;
+	width: auto;
+	height: auto;
+	max-width: 100%;
+	max-height: 100%;
+	object-fit: contain;
+	animation: met-viewer-in 0.5s var(--met-ease) backwards;
+}
+
+.met-viewer .met-viewer__img.is-swap {
+	animation: met-fade 0.25s var(--met-ease) backwards;
+}
+
+@keyframes met-viewer-in {
+	from {
+		opacity: 0;
+		transform: scale(0.96);
+	}
+
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+.met-viewer__strip {
+	display: flex;
+	flex: none;
+	gap: 8px;
+	padding: 10px 16px 14px;
+	overflow-x: auto;
+	scrollbar-width: thin;
+}
+
+.met-viewer__strip > :first-child {
+	margin-left: auto;
+}
+
+.met-viewer__strip > :last-child {
+	margin-right: auto;
+}
+
+.met-viewer .met-viewer__thumb {
+	flex: none;
+	width: 72px;
+	height: 54px;
+	margin: 0;
+	padding: 0;
+	border: 2px solid transparent;
+	border-radius: 8px;
+	background: #0e3b40;
+	overflow: hidden;
+	cursor: pointer;
+	opacity: 0.7;
+	transition: opacity 0.3s var(--met-ease), border-color 0.3s var(--met-ease);
+}
+
+.met-viewer .met-viewer__thumb[aria-current="true"] {
+	border-color: #d4a547;
+	opacity: 1;
+}
+
+.met-viewer .met-viewer__thumb:hover {
+	opacity: 1;
+}
+
+.met-viewer .met-viewer__thumb img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	max-width: none;
+	object-fit: cover;
+}
+
+/* Phone, upright: the arrows sit under the photo. */
+@media (max-width: 699px) and (orientation: portrait) {
+	.met-viewer__stage {
+		grid-template-columns: 1fr 1fr;
+		grid-template-rows: minmax(0, 1fr) auto;
+		column-gap: 12px;
+	}
+
+	.met-viewer__figure {
+		grid-column: 1 / -1;
+	}
+
+	.met-viewer__prev {
+		justify-self: end;
+		grid-row: 2;
+		margin-bottom: 8px;
+	}
+
+	.met-viewer__next {
+		justify-self: start;
+		grid-column: 2;
+		grid-row: 2;
+		margin-bottom: 8px;
+	}
+}
+
+/* Phone, on its side: no strip, the photo needs the height. */
+@media (max-height: 480px) {
+	.met-viewer__strip {
+		display: none;
+	}
+
+	.met-viewer__stage {
+		grid-template-columns: 64px minmax(0, 1fr) 64px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.met-viewer[open],
+	.met-viewer .met-viewer__img,
+	.met-viewer .met-viewer__img.is-swap {
+		animation: none;
+	}
+
+	.met-viewer .met-viewer__btn,
+	.met-viewer .met-viewer__thumb,
+	.met-album .met-photos__link img,
+	.met-album .met-album-btn,
+	.met-album .met-album__fb {
+		transition: none;
+	}
+
+	.met-album .met-photos__link:hover img {
+		transform: none;
+	}
+}

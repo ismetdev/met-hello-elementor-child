@@ -30,6 +30,7 @@ function met_hello_child_site_defaults() {
 			'careers' => '/careers/',
 			'contact' => '/contact-us/',
 			'news'    => '/news-announcement/',
+			'gallery' => '/gallery/',
 		),
 		'cat' => array(
 			'announcements'  => 'announcements',
@@ -134,7 +135,7 @@ function met_hello_child_sanitize_company_slugs( $value ) {
 /**
  * Full address of one of the pages the theme links to.
  *
- * @param string $key tenders, careers, contact or news.
+ * @param string $key tenders, careers, contact, news or gallery.
  * @return string
  */
 function met_hello_child_page_url( $key ) {
@@ -243,6 +244,7 @@ function met_hello_child_customize_register_site_settings( $wp_customize ) {
 		'careers' => __( 'Careers page address', 'met-hello-child' ),
 		'contact' => __( 'Contact page address', 'met-hello-child' ),
 		'news'    => __( 'News page address', 'met-hello-child' ),
+		'gallery' => __( 'Gallery page address', 'met-hello-child' ),
 	);
 	foreach ( $pages as $key => $label ) {
 		$id = 'met_hello_child_url_' . $key;

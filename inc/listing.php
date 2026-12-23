@@ -26,7 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return string[]
  */
 function met_hello_child_listing_layouts() {
-	return array( 'grid', 'list', 'album' );
+	return array( 'grid', 'list', 'album', 'gallery' );
 }
 
 /**
@@ -63,7 +63,13 @@ function met_hello_child_render_listing( $atts ) {
 		'met_posts'
 	);
 
-	$layout   = in_array( $atts['layout'], met_hello_child_listing_layouts(), true ) ? $atts['layout'] : 'grid';
+	$layout = in_array( $atts['layout'], met_hello_child_listing_layouts(), true ) ? $atts['layout'] : 'grid';
+
+	// The gallery layout has its own query, markup and assets (inc/gallery.php).
+	if ( 'gallery' === $layout ) {
+		return met_hello_child_render_gallery( $atts );
+	}
+
 	$columns  = min( 4, max( 2, (int) $atts['columns'] ) );
 	$count    = (int) $atts['count'];
 	$featured = met_hello_child_listing_is_yes( $atts['featured'] );

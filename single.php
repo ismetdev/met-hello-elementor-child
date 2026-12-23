@@ -26,8 +26,13 @@ while ( have_posts() ) :
 
 	// Back button points to the post's category archive; falls back to the
 	// filterable Newsroom URL only when the post has no category.
-	$met_term_link = $met_primary_term ? get_term_link( $met_primary_term ) : '';
-	if ( $met_primary_term && ! is_wp_error( $met_term_link ) ) {
+	$met_term_link  = $met_primary_term ? get_term_link( $met_primary_term ) : '';
+	$met_is_gallery = has_term( met_hello_child_gallery_slug(), 'category' );
+	if ( $met_is_gallery ) {
+		// A gallery post goes back to the Gallery page, not the category archive.
+		$met_back_url   = met_hello_child_page_url( 'gallery' );
+		$met_back_label = __( 'Back to Gallery', 'met-hello-child' );
+	} elseif ( $met_primary_term && ! is_wp_error( $met_term_link ) ) {
 		$met_back_url = $met_term_link;
 		/* translators: %s: category name. */
 		$met_back_label = sprintf( __( 'Back to %s', 'met-hello-child' ), $met_primary_term->name );
@@ -114,6 +119,28 @@ while ( have_posts() ) :
 				<div class="container">
 					<div class="post-body__inner">
 						<?php
+						// External photo album (Facebook etc.), when set. See D46. On a gallery
+						// post it is the main action, so it comes first.
+						$met_album_url    = met_hello_child_get_album_url();
+						$met_album_button = static function () use ( $met_album_url ) {
+							if ( '' === $met_album_url ) {
+								return;
+							}
+							?>
+							<p class="post-album">
+								<a class="post-album__link" href="<?php echo esc_url( $met_album_url ); ?>" target="_blank" rel="noopener noreferrer">
+									<?php echo esc_html( met_hello_child_album_button_label( $met_album_url ) ); ?>
+									<svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M7 17L17 7M17 7H9M17 7v8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+									<span class="screen-reader-text"><?php esc_html_e( '(opens in a new tab)', 'met-hello-child' ); ?></span>
+								</a>
+							</p>
+							<?php
+						};
+
+	if ( $met_is_gallery ) {
+		$met_album_button();
+	}
+
 						the_content();
 
 						wp_link_pages(
@@ -123,20 +150,10 @@ while ( have_posts() ) :
 							)
 						);
 
-						// External photo album (Facebook etc.), when set. See D46.
-						$met_album_url = met_hello_child_get_album_url();
-						if ( '' !== $met_album_url ) :
-							?>
-							<p class="post-album">
-								<a class="post-album__link" href="<?php echo esc_url( $met_album_url ); ?>" target="_blank" rel="noopener noreferrer">
-									<?php esc_html_e( 'View the full album', 'met-hello-child' ); ?>
-									<svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M7 17L17 7M17 7H9M17 7v8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-									<span class="screen-reader-text"><?php esc_html_e( '(opens in a new tab)', 'met-hello-child' ); ?></span>
-								</a>
-							</p>
-							<?php
-						endif;
-						?>
+	if ( ! $met_is_gallery ) {
+		$met_album_button();
+	}
+	?>
 					</div>
 
 					<!-- Post end row -->
