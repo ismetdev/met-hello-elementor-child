@@ -325,3 +325,55 @@ function met_hello_child_without_metcpt_summary( $render ) {
 		add_filter( 'the_content', 'metcpt_event_summary_content', $priority );
 	}
 }
+
+/**
+ * Take the Related Posts Thumbnails block off the_content, so single.php can print
+ * it after the event photos. Looks for RelatedPostsThumbnails::auto_show. Returns
+ * null, and changes nothing, when it is not there.
+ *
+ * @return array{priority:int,callback:callable}|null
+ */
+function met_hello_child_detach_related_posts() {
+	global $wp_filter;
+
+	if ( empty( $wp_filter['the_content'] ) ) {
+		return null;
+	}
+
+	foreach ( $wp_filter['the_content']->callbacks as $priority => $callbacks ) {
+		foreach ( $callbacks as $entry ) {
+			$cb = $entry['function'];
+			if ( is_array( $cb ) && isset( $cb[0], $cb[1] ) && is_object( $cb[0] ) && 'auto_show' === $cb[1] && 'RelatedPostsThumbnails' === get_class( $cb[0] ) ) {
+				remove_filter( 'the_content', $cb, $priority );
+
+				return array(
+					'priority' => (int) $priority,
+					'callback' => $cb,
+				);
+			}
+		}
+	}
+
+	return null;
+}
+
+/**
+ * Put the Related Posts callback back on the_content.
+ *
+ * @param array $related Result of met_hello_child_detach_related_posts().
+ */
+function met_hello_child_restore_related_posts( $related ) {
+	add_filter( 'the_content', $related['callback'], $related['priority'] );
+}
+
+/**
+ * The Related Posts block on its own, for the post that is being shown.
+ * The plugin method adds its block to the content it is given, so it is given an empty string.
+ * auto_show() adds its block to the content it is given, so it is given ''.
+ *
+ * @param array $related Result of met_hello_child_detach_related_posts().
+ * @return string
+ */
+function met_hello_child_related_posts_html( $related ) {
+	return (string) call_user_func( $related['callback'], '' );
+}

@@ -57,7 +57,15 @@ $met_more      = $met_total > $met_closed;
 <section class="met-album met-evphotos" aria-labelledby="met-evphotos-title">
 	<script>(function(r){r.className+=' is-js';setTimeout(function(){if(!r.hasAttribute('data-ready')){r.className=r.className.replace(' is-js','');}},3000);})(document.currentScript.parentNode);</script>
 	<div class="container">
-		<h2 class="met-evphotos__title" id="met-evphotos-title"><?php esc_html_e( 'Event photos', 'met-hello-child' ); ?></h2>
+		<div class="met-evphotos__head">
+			<h2 class="met-evphotos__title" id="met-evphotos-title"><?php esc_html_e( 'Event photos', 'met-hello-child' ); ?></h2>
+			<p class="met-evphotos__count">
+				<?php
+				/* translators: %s: number of photos. */
+				echo esc_html( sprintf( _n( '%s photo', '%s photos', $met_total, 'met-hello-child' ), number_format_i18n( $met_total ) ) );
+				?>
+			</p>
+		</div>
 		<div data-album-photos data-title="<?php echo esc_attr( $met_title ); ?>" data-t-photo="<?php echo esc_attr( $met_photo_label ); ?>" data-t-close="<?php echo esc_attr__( 'Close', 'met-hello-child' ); ?>" data-t-prev="<?php echo esc_attr__( 'Previous photo', 'met-hello-child' ); ?>" data-t-next="<?php echo esc_attr__( 'Next photo', 'met-hello-child' ); ?>" data-t-viewer="<?php echo esc_attr__( 'Photo viewer', 'met-hello-child' ); ?>" data-more-d="<?php echo $met_more ? '1' : '0'; ?>" data-more-m="<?php echo $met_more ? '1' : '0'; ?>">
 			<div class="met-photos-wrap">
 				<ul class="<?php echo esc_attr( $met_grid ); ?>">

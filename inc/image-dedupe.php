@@ -278,7 +278,7 @@ function met_hello_child_image_size( $id ) {
  * The hero image: one tag, sharp, never enlarged, never cropped.
  *
  * Sources go up to the full size, so 2x and 3x screens get a sharp file. `sizes`
- * matches the layout (see assets/css/single-event.css): a 560px column on a wide
+ * matches the layout (see assets/css/single-event.css): a 663px column on a wide
  * screen, then the page width up to 720px. A tall image is shown whole, at most
  * 560px high, so its width is smaller and `sizes` says so. Nothing is bigger than
  * the file itself.
@@ -298,7 +298,7 @@ function met_hello_child_hero_image( $id, $alt ) {
 	$srcset        = ( is_array( $meta ) && $w && $h ) ? wp_get_attachment_image_srcset( $id, 'full', $meta ) : '';
 
 	$max_h = 560;
-	$wide  = $w ? min( $w, 560 ) : 560;
+	$wide  = $w ? min( $w, 663 ) : 663;
 	$mid   = $w ? min( $w, 720 ) : 720;
 	if ( $w && $h ) {
 		$at_max_h = (int) floor( $max_h * $w / $h );

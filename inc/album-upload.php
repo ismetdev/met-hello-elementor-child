@@ -6,7 +6,13 @@
  * This runs only for an upload that carries the box's own nonce. Every other
  * upload to the media library is left as it is. If the server cannot convert a
  * photo, the upload is kept and the box shows a message. HEIC is refused with a
- * clear message, because the live server cannot read it. See D52.
+ * clear message, because the live server cannot read it.
+ *
+ * Quality 80 is applied with the wp_editor_set_quality filter, because
+ * WP_Image_Editor::save() sets the quality again when the type changes. The filter
+ * stays on until the sub-sizes are made, then is removed. Camera data (EXIF, XMP,
+ * GPS) is removed from the photo and its sub-sizes; the color profile is kept.
+ * See D52.
  *
  * @package MetHelloElementorChild
  */
@@ -59,6 +65,102 @@ function met_hello_child_album_upload_result( $set = null ) {
 }
 
 /**
+ * Quality for every WebP written while a box upload is processed.
+ *
+ * @param int $quality Default quality.
+ * @return int
+ */
+function met_hello_child_album_quality( $quality ) {
+	return MET_HELLO_CHILD_ALBUM_QUALITY;
+}
+
+/**
+ * Remove the EXIF and XMP chunks from a WebP file. The image data, the color
+ * profile (ICCP) and the animation data stay as they are. A WebP without the
+ * extended header carries no metadata and is left alone.
+ *
+ * @param string $path Absolute file path.
+ * @return bool True when the file has no EXIF or XMP afterwards.
+ */
+function met_hello_child_strip_webp_metadata( $path ) {
+	if ( ! is_readable( $path ) || ! is_writable( $path ) ) {
+		return false;
+	}
+
+	// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a local file.
+	$data = file_get_contents( $path );
+	if ( false === $data || strlen( $data ) < 20 || 'RIFF' !== substr( $data, 0, 4 ) || 'WEBP' !== substr( $data, 8, 4 ) ) {
+		return false;
+	}
+
+	$out     = '';
+	$pos     = 12;
+	$length  = strlen( $data );
+	$changed = false;
+
+	while ( $pos + 8 <= $length ) {
+		$id   = substr( $data, $pos, 4 );
+		$size = unpack( 'V', substr( $data, $pos + 4, 4 ) );
+		$size = $size[1];
+		$end  = $pos + 8 + $size + ( $size & 1 );
+		if ( $end > $length + 1 ) {
+			return false; // Damaged: do not touch it.
+		}
+
+		$chunk = substr( $data, $pos, $end - $pos );
+		if ( 'EXIF' === $id || 'XMP ' === $id ) {
+			$changed = true;
+		} else {
+			if ( 'VP8X' === $id && $size >= 10 ) {
+				// Clear the "has EXIF" (0x08) and "has XMP" (0x04) flags.
+				$flags = ord( $chunk[8] ) & ~0x0C;
+				$chunk = substr( $chunk, 0, 8 ) . chr( $flags ) . substr( $chunk, 9 );
+			}
+			$out .= $chunk;
+		}
+		$pos = $end;
+	}
+
+	if ( ! $changed ) {
+		return true;
+	}
+
+	$result = 'RIFF' . pack( 'V', 4 + strlen( $out ) ) . 'WEBP' . $out;
+
+	// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- a local file.
+	return false !== file_put_contents( $path, $result );
+}
+
+/**
+ * After the sub-sizes are made: remove camera data from the photo and its
+ * sub-sizes, and take the quality filter off.
+ *
+ * @param array $metadata      Attachment metadata.
+ * @param int   $attachment_id Attachment ID.
+ * @return array
+ */
+function met_hello_child_album_after_metadata( $metadata, $attachment_id ) {
+	remove_filter( 'wp_editor_set_quality', 'met_hello_child_album_quality', 99 );
+	remove_filter( 'wp_generate_attachment_metadata', 'met_hello_child_album_after_metadata', 99 );
+
+	if ( '1' !== (string) get_post_meta( $attachment_id, '_met_album_webp', true ) || empty( $metadata['file'] ) ) {
+		return $metadata;
+	}
+
+	$dir = trailingslashit( dirname( get_attached_file( $attachment_id ) ) );
+	met_hello_child_strip_webp_metadata( get_attached_file( $attachment_id ) );
+	if ( ! empty( $metadata['sizes'] ) && is_array( $metadata['sizes'] ) ) {
+		foreach ( $metadata['sizes'] as $size ) {
+			if ( ! empty( $size['file'] ) ) {
+				met_hello_child_strip_webp_metadata( $dir . $size['file'] );
+			}
+		}
+	}
+
+	return $metadata;
+}
+
+/**
  * Refuse HEIC and non-photo files sent through the box, with a clear message.
  *
  * @param array $file One $_FILES entry.
@@ -104,6 +206,11 @@ function met_hello_child_album_convert_upload( $upload ) {
 		return $upload; // A GIF or another type: kept as it is.
 	}
 
+	// Quality 80 for this photo and its sub-sizes. Removed again in
+	// met_hello_child_album_after_metadata().
+	add_filter( 'wp_editor_set_quality', 'met_hello_child_album_quality', 99 );
+	add_filter( 'wp_generate_attachment_metadata', 'met_hello_child_album_after_metadata', 99, 2 );
+
 	$source = $upload['file'];
 	$fail   = static function () {
 		met_hello_child_album_upload_result( 'failed' );
@@ -137,6 +244,18 @@ function met_hello_child_album_convert_upload( $upload ) {
 		}
 	}
 
+	// Drop camera data now (Imagick keeps the color profile). The result is checked
+	// again after the save.
+	if ( $editor instanceof WP_Image_Editor_Imagick && method_exists( $editor, 'strip_meta' ) ) {
+		try {
+			$strip = new ReflectionMethod( $editor, 'strip_meta' );
+			$strip->setAccessible( true );
+			$strip->invoke( $editor );
+		} catch ( Exception $e ) {
+			unset( $e ); // The chunk check below still removes it.
+		}
+	}
+
 	$editor->set_quality( MET_HELLO_CHILD_ALBUM_QUALITY );
 
 	$dir   = dirname( $source );
@@ -148,6 +267,8 @@ function met_hello_child_album_convert_upload( $upload ) {
 
 		return $upload;
 	}
+
+	met_hello_child_strip_webp_metadata( $saved['path'] );
 
 	if ( $saved['path'] !== $source && file_exists( $source ) ) {
 		wp_delete_file( $source );

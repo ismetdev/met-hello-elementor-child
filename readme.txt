@@ -98,6 +98,9 @@ Maintenance during WordPress updates (drop-in):
   link keep their button.
 * New: events in the Gallery show an "Event photos" section under the article.
 * Changed: the "External album" box is now the "Album photos" box.
+* Fixed: WebP quality 80 now applies to photos added through the box and their
+  sub-sizes. Camera data, including GPS, is removed from them.
+* Changed: with event photos, Related Posts show after the photos.
 
 = 1.13.0 =
 * New: Gallery page redesign. `[met_posts category="gallery" layout="gallery"]`

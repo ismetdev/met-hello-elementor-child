@@ -84,7 +84,14 @@ while ( have_posts() ) :
 				<div class="container post-hero__inner">
 					<div class="post-hero__head">
 						<div class="post-hero__eyebrow">
-							<span class="eyebrow eyebrow--on-dark"><?php echo esc_html( $met_label ); ?></span>
+							<?php if ( '' !== $met_status ) : ?>
+								<span class="post-hero__label">
+									<svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><rect x="4" y="5" width="16" height="16" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M4 9h16M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+									<?php echo esc_html( $met_label ); ?>
+								</span>
+							<?php else : ?>
+								<span class="eyebrow eyebrow--on-dark"><?php echo esc_html( $met_label ); ?></span>
+							<?php endif; ?>
 						</div>
 						<?php the_title( '<h1 class="post-hero__title">', '</h1>' ); ?>
 					</div>
@@ -108,109 +115,110 @@ while ( have_posts() ) :
 				</div>
 			</header>
 
-			<!-- Byline -->
-			<div class="post-byline">
-				<div class="container post-byline__inner">
-					<div class="post-byline__text">
-						<p class="post-byline__by">
-							<?php
-							echo esc_html( $met_by_prefix ) . ' ';
-							echo '<a class="post-byline__author" href="' . esc_url( $met_author_url ) . '">' . esc_html( get_the_author() ) . '</a>';
-							?>
-						</p>
-						<p class="post-byline__date">
-							<?php
-							echo esc_html(
-								sprintf(
-									/* translators: %s: publish date. */
-									__( 'Posted %s', 'met-hello-child' ),
-									get_the_date( 'j M Y' )
-								)
-							);
-							echo ' &middot; ';
-							echo esc_html(
-								sprintf(
-									/* translators: %s: estimated reading time in minutes. */
-									_n( '%s min read', '%s min read', $met_reading_time, 'met-hello-child' ),
-									number_format_i18n( $met_reading_time )
-								)
-							);
-							if ( '' !== $met_updated ) {
-								echo ' &middot; ';
-								echo esc_html(
-									sprintf(
-										/* translators: %s: date of the last change by an editor. */
-										__( 'Updated %s', 'met-hello-child' ),
-										met_hello_child_album_format_date( $met_updated )
-									)
-								);
-							}
-							?>
-						</p>
-					</div>
-					<div class="post-byline__share" data-post-share data-url="<?php echo esc_url( $met_permalink ); ?>" data-copied="<?php esc_attr_e( 'Link copied', 'met-hello-child' ); ?>">
-						<button type="button" class="post-sharebtn" data-share aria-expanded="false" aria-haspopup="true">
-							<svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M12 15V4M12 4l-4 4M12 4l4 4M5 13v6h14v-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-							<?php esc_html_e( 'Share', 'met-hello-child' ); ?>
-						</button>
-						<span class="post-sharemenu" data-sharemenu>
-							<?php foreach ( met_hello_child_get_share_links( $met_permalink, $met_title ) as $met_share ) : ?>
-								<a href="<?php echo esc_url( $met_share['url'] ); ?>" target="_blank" rel="noopener noreferrer" aria-label="<?php echo esc_attr( $met_share['label'] ); ?>">
-									<?php
-									// Trusted static SVG markup.
-									echo met_hello_child_social_icon( $met_share['icon'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-									?>
-								</a>
-							<?php endforeach; ?>
-							<button type="button" class="post-sharemenu__copy" data-copy><span data-copy-label><?php esc_html_e( 'Copy link', 'met-hello-child' ); ?></span></button>
-						</span>
-					</div>
-				</div>
-			</div>
-
-			<!-- Article body -->
+			<!-- Byline and article -->
 			<div class="post-body">
 				<div class="container">
-					<div class="post-body__inner">
-						<?php
-						// Facebook album button, when the editor turned it on. See D46 and D52.
-						$met_album_url    = met_hello_child_get_album_button_url( $met_post_id );
-						$met_album_button = static function () use ( $met_album_url ) {
-							if ( '' === $met_album_url ) {
-								return;
-							}
-							?>
-							<div class="post-album">
-								<a class="post-album__link" href="<?php echo esc_url( $met_album_url ); ?>" target="_blank" rel="noopener noreferrer">
-									<?php echo esc_html( met_hello_child_album_button_label( $met_album_url ) ); ?>
-									<svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M7 17L17 7M17 7H9M17 7v8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-									<span class="screen-reader-text"><?php esc_html_e( '(opens in a new tab)', 'met-hello-child' ); ?></span>
-								</a>
+					<div class="post-grid">
+						<div class="post-byline">
+							<div class="post-byline__text">
+								<p class="post-byline__by"><?php echo esc_html( $met_by_prefix ); ?></p>
+								<p class="post-byline__name"><a class="post-byline__author" href="<?php echo esc_url( $met_author_url ); ?>"><?php echo esc_html( get_the_author() ); ?></a></p>
+								<p class="post-byline__date">
+									<span class="post-byline__part">
+										<?php
+										/* translators: %s: publish date. */
+										echo esc_html( sprintf( __( 'Posted %s', 'met-hello-child' ), get_the_date( 'j M Y' ) ) );
+										?>
+									</span>
+									<span class="post-byline__part">
+										<?php
+										echo esc_html(
+											sprintf(
+												/* translators: %s: estimated reading time in minutes. */
+												_n( '%s min read', '%s min read', $met_reading_time, 'met-hello-child' ),
+												number_format_i18n( $met_reading_time )
+											)
+										);
+										?>
+									</span>
+									<?php if ( '' !== $met_updated ) : ?>
+										<span class="post-byline__part">
+											<?php
+											/* translators: %s: date of the last change by an editor. */
+											echo esc_html( sprintf( __( 'Updated %s', 'met-hello-child' ), met_hello_child_album_format_date( $met_updated ) ) );
+											?>
+										</span>
+									<?php endif; ?>
+								</p>
 							</div>
+							<div class="post-byline__share" data-post-share data-url="<?php echo esc_url( $met_permalink ); ?>" data-copied="<?php esc_attr_e( 'Link copied', 'met-hello-child' ); ?>">
+								<button type="button" class="post-sharebtn" data-share aria-expanded="false" aria-haspopup="true">
+									<svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M12 15V4M12 4l-4 4M12 4l4 4M5 13v6h14v-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+									<?php esc_html_e( 'Share', 'met-hello-child' ); ?>
+								</button>
+								<span class="post-sharemenu" data-sharemenu>
+									<?php foreach ( met_hello_child_get_share_links( $met_permalink, $met_title ) as $met_share ) : ?>
+										<a href="<?php echo esc_url( $met_share['url'] ); ?>" target="_blank" rel="noopener noreferrer" aria-label="<?php echo esc_attr( $met_share['label'] ); ?>">
+											<?php
+											// Trusted static SVG markup.
+											echo met_hello_child_social_icon( $met_share['icon'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+											?>
+										</a>
+									<?php endforeach; ?>
+									<button type="button" class="post-sharemenu__copy" data-copy><span data-copy-label><?php esc_html_e( 'Copy link', 'met-hello-child' ); ?></span></button>
+								</span>
+							</div>
+						</div>
+
+						<div class="post-body__inner">
 							<?php
-						};
+							// Facebook album button, when the editor turned it on. See D46 and D52.
+							$met_album_url    = met_hello_child_get_album_button_url( $met_post_id );
+							$met_album_button = static function () use ( $met_album_url ) {
+								if ( '' === $met_album_url ) {
+									return;
+								}
+								?>
+								<div class="post-album">
+									<a class="post-album__link" href="<?php echo esc_url( $met_album_url ); ?>" target="_blank" rel="noopener noreferrer">
+										<?php echo esc_html( met_hello_child_album_button_label( $met_album_url ) ); ?>
+										<svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M7 17L17 7M17 7H9M17 7v8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+										<span class="screen-reader-text"><?php esc_html_e( '(opens in a new tab)', 'met-hello-child' ); ?></span>
+									</a>
+								</div>
+								<?php
+							};
 
 	if ( $met_is_gallery ) {
 		$met_album_button();
 	}
 
-						// Remove repeats of the featured image and title while the content renders,
-						// and do not print the MetCPT summary box a second time (the facts are in the hero).
-						met_hello_child_dedupe_start( $met_thumb_id, (string) get_post_field( 'post_content', $met_post_id ) );
-						met_hello_child_without_metcpt_summary( 'the_content' );
-						met_hello_child_dedupe_stop();
+							// With event photos, the Related Posts block moves under the photos. Take its
+							// callback off while the content renders, and print it after the photos.
+							$met_related = $met_has_photos ? met_hello_child_detach_related_posts() : null;
 
-						wp_link_pages(
-							array(
-								'before' => '<div class="post-body__pages">' . esc_html__( 'Pages:', 'met-hello-child' ),
-								'after'  => '</div>',
-							)
-						);
+							// Remove repeats of the featured image and title while the content renders,
+							// and do not print the MetCPT summary box a second time (the facts are in the hero).
+							met_hello_child_dedupe_start( $met_thumb_id, (string) get_post_field( 'post_content', $met_post_id ) );
+							met_hello_child_without_metcpt_summary( 'the_content' );
+							met_hello_child_dedupe_stop();
+
+	if ( $met_related ) {
+		met_hello_child_restore_related_posts( $met_related );
+	}
+
+							wp_link_pages(
+								array(
+									'before' => '<div class="post-body__pages">' . esc_html__( 'Pages:', 'met-hello-child' ),
+									'after'  => '</div>',
+								)
+							);
 
 	if ( ! $met_is_gallery ) {
 		$met_album_button();
 	}
 	?>
+						</div>
 					</div>
 				</div>
 			</div>
@@ -227,6 +235,14 @@ while ( have_posts() ) :
 				);
 			}
 			?>
+
+			<?php if ( ! empty( $met_related ) ) : ?>
+				<div class="post-body post-body--related">
+					<div class="container">
+						<?php echo met_hello_child_related_posts_html( $met_related ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the plugin's own markup. ?>
+					</div>
+				</div>
+			<?php endif; ?>
 
 			<div class="post-body post-body--end">
 				<div class="container">

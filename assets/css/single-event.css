@@ -51,7 +51,21 @@
 	box-shadow: 0 2px 4px rgba(15, 20, 25, 0.12), 0 18px 44px rgba(0, 0, 0, 0.28);
 }
 
-/* Facts -------------------------------------------------------------------- */
+/* Label and facts ---------------------------------------------------------- */
+
+.met-single .post-hero__label {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	font-size: var(--text-md);
+	font-weight: 600;
+	color: var(--gold-soft);
+}
+
+.met-single .post-hero__label svg {
+	width: 18px;
+	height: 18px;
+}
 
 .met-single .post-facts {
 	grid-area: facts;
@@ -59,8 +73,6 @@
 	grid-template-columns: repeat(var(--facts, 4), minmax(0, 1fr));
 	gap: var(--space-5) var(--space-6);
 	margin: 0;
-	padding-top: var(--space-5);
-	border-top: 1px solid rgba(255, 255, 255, 0.22);
 }
 
 .met-single .post-facts__row {
@@ -69,11 +81,9 @@
 
 .met-single .post-facts dt {
 	margin: 0 0 4px;
-	font-size: 12px;
-	font-weight: 600;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
-	color: var(--gold-soft);
+	font-size: 14px;
+	font-weight: 500;
+	color: rgba(255, 255, 255, 0.72);
 }
 
 .met-single .post-facts dd {
@@ -86,10 +96,11 @@
 
 @media (min-width: 1001px) {
 	.met-single .post-hero--media .post-hero__inner {
-		grid-template-columns: minmax(0, 1fr) 560px;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
 		grid-template-areas: "head media" "facts media";
 		grid-template-rows: auto auto;
 		align-content: center;
+		column-gap: 64px;
 	}
 
 	.met-single .post-hero--media .post-hero__head {
@@ -121,34 +132,35 @@
 		border-bottom: 1px solid rgba(255, 255, 255, 0.16);
 	}
 
-	.met-single .post-facts__row:last-child {
-		border-bottom: 0;
+	.met-single .post-facts__row:first-child {
+		border-top: 1px solid rgba(255, 255, 255, 0.16);
 	}
 
 	.met-single .post-facts dt {
-		margin: 3px 0 0;
+		margin: 2px 0 0;
 	}
 }
 
-/* Byline ------------------------------------------------------------------- */
+/* Byline and article ------------------------------------------------------- */
 
-.met-single .post-byline {
-	background: var(--paper);
-	border-bottom: 1px solid var(--hairline);
+.met-single .post-grid {
+	max-width: var(--reading);
+	margin: 0 auto;
 }
 
-.met-single .post-byline__inner {
+.met-single .post-byline {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
 	gap: var(--space-4) var(--space-6);
-	max-width: calc(var(--reading) + 2 * var(--gutter, 24px));
-	padding-top: var(--space-5);
 	padding-bottom: var(--space-5);
+	margin-bottom: var(--space-6);
+	border-bottom: 1px solid var(--hairline);
 }
 
 .met-single .post-byline__by,
+.met-single .post-byline__name,
 .met-single .post-byline__date {
 	margin: 0;
 }
@@ -157,6 +169,11 @@
 	font-size: var(--text-md);
 	font-weight: 600;
 	color: var(--ink);
+}
+
+.met-single .post-byline__name {
+	font-size: var(--text-md);
+	font-weight: 600;
 }
 
 .met-single .post-byline__author {
@@ -171,9 +188,48 @@
 }
 
 .met-single .post-byline__date {
-	margin-top: 4px;
+	display: flex;
+	flex-wrap: wrap;
+	column-gap: 0.4em;
+	margin-top: 6px;
 	font-size: var(--text-sm);
 	color: var(--ink-soft);
+}
+
+/* Each part of the date line stays whole, so "2 min read" never splits. */
+.met-single .post-byline__part {
+	white-space: nowrap;
+}
+
+.met-single .post-byline__part:not(:last-child)::after {
+	content: " \00b7";
+}
+
+@media (min-width: 1001px) {
+	.met-single .post-grid {
+		display: grid;
+		grid-template-columns: 270px minmax(0, 740px);
+		column-gap: 78px;
+		align-items: start;
+		max-width: none;
+		margin: 0;
+	}
+
+	.met-single .post-byline {
+		display: block;
+		padding: 0;
+		margin: 0;
+		border-bottom: 0;
+	}
+
+	.met-single .post-byline__share {
+		margin-top: var(--space-5);
+	}
+
+	.met-single .post-body__inner {
+		max-width: 740px;
+		margin: 0;
+	}
 }
 
 /* Share button ------------------------------------------------------------- */
@@ -289,6 +345,13 @@
 	transition-delay: 0s;
 }
 
+@media (min-width: 1001px) {
+	.met-single .post-byline__share.is-js .post-sharemenu {
+		right: auto;
+		left: 0;
+	}
+}
+
 @media (max-width: 600px) {
 	.met-single .post-byline__share.is-js .post-sharemenu {
 		flex-wrap: wrap;
@@ -300,18 +363,41 @@
 /* Lead paragraph ----------------------------------------------------------- */
 
 .met-single .post-body__inner > p:first-of-type {
-	font-size: var(--text-lg);
-	line-height: 1.7;
+	font-size: 23px;
+	font-weight: 500;
+	line-height: 1.55;
 }
 
 /* Only the first paragraph of the article, not one that follows a heading. */
 .met-single .post-body__inner > :is(h1, h2, h3, h4, h5, h6) ~ p:first-of-type {
 	font-size: var(--text-md);
+	font-weight: 400;
 	line-height: 1.85;
 }
 
-.met-single .post-body--end {
+@media (max-width: 1000px) {
+	.met-single .post-body__inner > p:first-of-type {
+		font-size: 21px;
+	}
+
+	.met-single .post-body__inner > :is(h1, h2, h3, h4, h5, h6) ~ p:first-of-type {
+		font-size: var(--text-md);
+	}
+}
+
+@media (max-width: 600px) {
+	.met-single .post-body__inner > p:first-of-type {
+		font-size: 19px;
+	}
+}
+
+.met-single .post-body--end,
+.met-single .post-body--related {
 	padding-top: 0;
+}
+
+.met-single .post-body--related {
+	padding-top: clamp(32px, 5vw, 56px);
 }
 
 /* Event photos -------------------------------------------------------------- */
@@ -322,8 +408,33 @@
 	margin-bottom: clamp(32px, 5vw, 56px);
 }
 
+.met-single .met-evphotos__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 4px var(--space-5);
+	margin-bottom: var(--space-6);
+}
+
+.met-single .met-evphotos__count {
+	margin: 0;
+	font-size: var(--text-md);
+	color: var(--ink-soft);
+}
+
+@media (max-width: 600px) {
+	.met-single .met-evphotos__head {
+		display: block;
+	}
+
+	.met-single .met-evphotos__count {
+		margin-top: 4px;
+	}
+}
+
 .met-single .met-evphotos__title {
-	margin: 0 0 var(--space-6);
+	margin: 0;
 	font-size: var(--text-2xl);
 	font-weight: 700;
 	letter-spacing: -0.02em;

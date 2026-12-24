@@ -1439,3 +1439,5 @@ album pages are rebuilt without changing `grid`, `list` or `album` output.
 
 **How to apply.** `inc/post-layout.php`, `inc/image-dedupe.php`, `inc/album-upload.php`, `inc/albums.php`, `template-parts/event-photos.php`, `assets/css/single-event.css`. `sizes` is set on the hero image only. `$content_width` is not changed.
 
+**Review round (2026-12-24).** Layout follows the approved mockup: from 1001px the byline (270px) sits left of the article (740px) with a 78px gap, and the hero is 5fr and 7fr with a 64px gap (image 663px). With event photos, the Related Posts Thumbnails block (`RelatedPostsThumbnails::auto_show`, priority 10) is taken off `the_content` while the content renders and printed after the photo section. If the callback is not found, nothing changes. WebP quality 80 is applied with `wp_editor_set_quality` for box uploads only, because `save()` sets the quality again when the type changes. EXIF, XMP and GPS are removed from the photo and its sub-sizes, and the color profile stays (Imagick `strip_meta()`, plus a check of the WebP chunks for any editor).
+
