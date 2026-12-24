@@ -14,8 +14,12 @@
  * - In a classic post, an <img> that is the same attachment or upload path, and
  *   the paragraph, link or figure around it when that holds nothing else.
  *
- * What is kept: an image inside a gallery block, a figure with a caption, and any
- * image that is a different file, even if its file name is the same.
+ * A repeated image that has a caption (a [caption] in a classic post, or a figcaption in
+ * an image block) is removed too, but its caption text is kept: it is collected here
+ * and single.php prints it as a small caption under the hero image. No text is lost.
+ *
+ * What is kept: an image inside a gallery block, and any image that is a different
+ * file, even if its file name is the same.
  *
  * @package MetHelloElementorChild
  */
@@ -28,17 +32,18 @@ if ( ! defined( 'ABSPATH' ) ) {
  * State of the repeat removal for the current render.
  *
  * @param array|null $set New state, or null to read it.
- * @return array{active:bool,id:int,key:string,keep:array,drop:array,removed:array<int,string>}
+ * @return array{active:bool,id:int,key:string,gallery:array,single:array,blocks:bool,removed:array<int,string>,captions:string[]}
  */
 function met_hello_child_dedupe_state( $set = null ) {
 	static $state = array(
-		'active'  => false,
-		'id'      => 0,
-		'key'     => '',
-		'gallery' => array(),
-		'single'  => array(),
-		'blocks'  => false,
-		'removed' => array(),
+		'active'   => false,
+		'id'       => 0,
+		'key'      => '',
+		'gallery'  => array(),
+		'single'   => array(),
+		'blocks'   => false,
+		'removed'  => array(),
+		'captions' => array(),
 	);
 
 	if ( null !== $set ) {
@@ -84,13 +89,14 @@ function met_hello_child_dedupe_start( $thumb_id, $content ) {
 	$key = $thumb_id ? met_hello_child_upload_key( (string) get_post_meta( $thumb_id, '_wp_attached_file', true ) ) : '';
 
 	$state = array(
-		'active'  => true,
-		'id'      => (int) $thumb_id,
-		'key'     => $key,
-		'gallery' => array(),
-		'single'  => array(),
-		'blocks'  => has_blocks( $content ),
-		'removed' => array(),
+		'active'   => true,
+		'id'       => (int) $thumb_id,
+		'key'      => $key,
+		'gallery'  => array(),
+		'single'   => array(),
+		'blocks'   => has_blocks( $content ),
+		'removed'  => array(),
+		'captions' => array(),
 	);
 
 	if ( $state['blocks'] ) {
@@ -124,6 +130,61 @@ function met_hello_child_dedupe_stop() {
 	met_hello_child_dedupe_state( $state );
 
 	return $result;
+}
+
+/**
+ * Safe HTML of a caption: links and simple text styles stay, everything else goes.
+ *
+ * @param string $html Caption HTML.
+ * @return string '' when there is no text in it.
+ */
+function met_hello_child_caption_html( $html ) {
+	$html = wp_kses(
+		trim( (string) $html ),
+		array(
+			'a'      => array(
+				'href'   => true,
+				'target' => true,
+				'rel'    => true,
+			),
+			'em'     => array(),
+			'i'      => array(),
+			'strong' => array(),
+			'b'      => array(),
+			'br'     => array(),
+		)
+	);
+
+	return '' === trim( wp_strip_all_tags( $html ) ) ? '' : trim( $html );
+}
+
+/**
+ * Keep the caption of a removed image, once.
+ *
+ * @param string $html Caption HTML.
+ */
+function met_hello_child_dedupe_keep_caption( $html ) {
+	$html = met_hello_child_caption_html( $html );
+	if ( '' === $html ) {
+		return;
+	}
+
+	$state = met_hello_child_dedupe_state();
+	if ( ! in_array( $html, $state['captions'], true ) ) {
+		$state['captions'][] = $html;
+		met_hello_child_dedupe_state( $state );
+	}
+}
+
+/**
+ * The captions of the images that were removed as repeats, for the hero image.
+ *
+ * @return string[] Safe HTML, one entry per caption.
+ */
+function met_hello_child_dedupe_captions() {
+	$state = met_hello_child_dedupe_state();
+
+	return $state['captions'];
 }
 
 /**
@@ -167,13 +228,13 @@ function met_hello_child_dedupe_block( $content, $block ) {
 		return $content;
 	}
 
-	// A caption is text. Keep the image rather than lose it.
-	if ( false !== stripos( $content, '<figcaption' ) ) {
-		return $content;
-	}
-
 	$state['removed'][] = 'core/image';
 	met_hello_child_dedupe_state( $state );
+
+	// A caption is text: keep it for the hero image.
+	if ( preg_match( '~<figcaption\b[^>]*>(.*?)</figcaption>~is', $content, $cap ) ) {
+		met_hello_child_dedupe_keep_caption( $cap[1] );
+	}
 
 	return '';
 }
@@ -230,14 +291,33 @@ function met_hello_child_dedupe_classic( $html ) {
 		$before = substr( $html, 0, $from );
 		$after  = substr( $html, $to );
 
-		if ( preg_match( '~<figure\b[^>]*>\s*$~i', $before, $f, PREG_OFFSET_CAPTURE ) && preg_match( '~^\s*</figure>~i', $after, $g ) ) {
-			$from = $f[0][1];
-			$to  += strlen( $g[0] );
+		$caption = '';
+		if ( preg_match( '~<figure\b[^>]*>\s*$~i', $before, $f, PREG_OFFSET_CAPTURE ) && preg_match( '~^\s*(?:<figcaption\b[^>]*>(.*?)</figcaption>\s*)?</figure>~is', $after, $g ) ) {
+			// A figure with only the image, or the image and its caption.
+			$from    = $f[0][1];
+			$to     += strlen( $g[0] );
+			$caption = isset( $g[1] ) ? $g[1] : '';
+		} elseif ( preg_match( '~<div\b[^>]*class=["\'][^"\']*\bwp-caption\b[^"\']*["\'][^>]*>\s*$~i', $before, $f, PREG_OFFSET_CAPTURE ) && preg_match( '~^\s*(?:</p>\s*)?<p\b[^>]*class=["\'][^"\']*\bwp-caption-text\b[^"\']*["\'][^>]*>(.*?)</p>\s*</div>~is', $after, $g ) ) {
+			// The older caption markup: a div with a paragraph. wpautop may close a paragraph
+			// it never opened, so a stray </p> before the caption is taken too.
+			$from    = $f[0][1];
+			$to     += strlen( $g[0] );
+			$caption = $g[1];
 		} elseif ( preg_match( '~<figure\b[^>]*>\s*$~i', $before ) ) {
-			continue; // A figure with a caption or other content: keep it.
-		} elseif ( preg_match( '~<p\b[^>]*>\s*$~i', $before, $p, PREG_OFFSET_CAPTURE ) && preg_match( '~^\s*</p>~i', $after, $q ) ) {
+			continue; // A figure with other content: keep it.
+		}
+
+		// A paragraph that holds nothing else goes with it.
+		$before = substr( $html, 0, $from );
+		$after  = substr( $html, $to );
+		if ( preg_match( '~<p\b[^>]*>\s*$~i', $before, $p, PREG_OFFSET_CAPTURE ) && preg_match( '~^\s*</p>~i', $after, $q ) ) {
 			$from = $p[0][1];
 			$to  += strlen( $q[0] );
+		}
+
+		if ( '' !== $caption ) {
+			met_hello_child_dedupe_keep_caption( $caption );
+			$state = met_hello_child_dedupe_state();
 		}
 
 		$ranges[] = array( $from, $to );

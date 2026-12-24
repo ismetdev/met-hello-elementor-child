@@ -35,8 +35,28 @@
 .met-single .post-hero__media {
 	grid-area: media;
 	display: flex;
-	justify-content: flex-start;
+	flex-direction: column;
+	align-items: flex-start;
+	width: fit-content;
+	max-width: 100%;
 	margin: 0;
+}
+
+/* The caption of a repeated featured image. It wraps at the width of the image. */
+.met-single .post-hero__caption {
+	width: 0;
+	min-width: 100%;
+	margin-top: 12px;
+	font-size: var(--text-sm);
+	font-style: normal;
+	line-height: 1.5;
+	color: rgba(255, 255, 255, 0.78);
+}
+
+.met-single .post-hero__caption a {
+	color: inherit;
+	text-decoration: underline;
+	text-underline-offset: 2px;
 }
 
 /* Never enlarged past the file (--w), never cropped, whole at up to 560px high. */
@@ -523,5 +543,173 @@
 	.met-single .post-sharebtn,
 	.met-single .post-byline__share.is-js .post-sharemenu {
 		transition: none;
+	}
+}
+
+/* Related stories ----------------------------------------------------------- */
+
+.met-single .met-related {
+	padding: 0 0 clamp(32px, 5vw, 72px);
+	background: var(--paper);
+	color: var(--ink);
+}
+
+/* Under the white photos section: its own bottom margin is the gap. */
+.met-single .met-evphotos + .met-related {
+	margin-top: calc(-1 * clamp(32px, 5vw, 56px));
+	padding-top: clamp(40px, 6vw, 72px);
+}
+
+.met-single .met-related__title {
+	margin: 0 0 28px;
+	font-size: 32px;
+	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: -0.02em;
+	color: var(--ink);
+}
+
+.met-single .met-related__list {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 24px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.met-single .met-related__item {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+}
+
+.met-single .met-rcard {
+	display: block;
+	color: inherit;
+	text-decoration: none;
+}
+
+.met-single .met-rcard__media {
+	display: block;
+	aspect-ratio: 3 / 2;
+	border-radius: 14px;
+	overflow: hidden;
+	background: rgba(15, 20, 25, 0.06);
+}
+
+.met-single .met-rcard__media img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	max-width: none;
+	object-fit: cover;
+	transition: transform 0.6s cubic-bezier(0.28, 0.11, 0.32, 1);
+}
+
+.met-single .met-rcard__title {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	overflow: hidden;
+	margin: 16px 0 8px;
+	font-family: inherit;
+	font-size: 19px;
+	font-weight: 600;
+	line-height: 1.35;
+	letter-spacing: -0.005em;
+	color: var(--ink);
+}
+
+.met-single .met-rcard__meta {
+	display: block;
+	font-size: 14px;
+	line-height: 1.4;
+	color: var(--ink-soft);
+}
+
+.met-single .met-rcard__cat {
+	font-weight: 600;
+	color: var(--gold-text);
+}
+
+.met-single .met-rcard__cat + .met-rcard__date::before {
+	content: "\00b7";
+	content: "\00b7" / "";
+	margin: 0 0.5em 0 0.4em;
+}
+
+.met-single .met-rcard:focus-visible {
+	outline: 2px solid var(--gold-text);
+	outline-offset: 4px;
+	border-radius: 14px;
+}
+
+@media (hover: hover) {
+	.met-single .met-rcard:hover .met-rcard__media img {
+		transform: scale(1.03);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.met-single .met-rcard__media img {
+		transition: none;
+	}
+
+	.met-single .met-rcard:hover .met-rcard__media img {
+		transform: none;
+	}
+}
+
+@media (max-width: 1000px) {
+	.met-single .met-related__title {
+		margin-bottom: 24px;
+		font-size: 28px;
+	}
+
+	.met-single .met-related__list {
+		gap: 20px;
+	}
+
+	.met-single .met-rcard__title {
+		font-size: 17px;
+	}
+}
+
+/* Phone: a list with a small image at the left, not cards. */
+@media (max-width: 600px) {
+	.met-single .met-related__title {
+		margin-bottom: 20px;
+		font-size: 24px;
+	}
+
+	.met-single .met-related__list {
+		display: block;
+	}
+
+	.met-single .met-related__item {
+		border-top: 1px solid var(--hairline-strong);
+	}
+
+	.met-single .met-related__item:last-child {
+		border-bottom: 1px solid var(--hairline-strong);
+	}
+
+	.met-single .met-rcard {
+		display: grid;
+		grid-template-columns: 120px minmax(0, 1fr);
+		gap: 16px;
+		align-items: start;
+		padding: 16px 0;
+	}
+
+	.met-single .met-rcard__media {
+		border-radius: 10px;
+	}
+
+	.met-single .met-rcard__title {
+		-webkit-line-clamp: 4;
+		margin: 0 0 6px;
+		font-size: 16px;
 	}
 }

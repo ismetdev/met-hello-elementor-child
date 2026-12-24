@@ -4,8 +4,11 @@
  * - Shows the box only while the Gallery category is ticked, without a reload.
  *   Hiding never removes data: the fields stay in the form.
  * - "Add photos" opens the Media Library. A photo uploaded there is converted to
- *   WebP by the server (inc/album-upload.php). Up to 20 photos can be added; an
- *   album that already holds more keeps all of them, and only adding is blocked.
+ *   WebP by the server (inc/album-upload.php). While this window is open, the
+ *   upload goes the classic way (to the server), not through the browser pipeline
+ *   of client-side media processing, which would write JPEG files.
+ *   Up to 20 photos can be added; an album that already holds more keeps all of
+ *   them, and only adding is blocked.
  * - Drag to order, or use the earlier and later buttons. Remove only takes a
  *   photo out of the album.
  */
@@ -136,6 +139,28 @@
 		} catch (e) {}
 	}
 
+	// Client-side media processing (WordPress 7.1+, and 7.2 for the media window):
+	// the browser makes the sub-sizes as JPEG. For this window only, hand the files
+	// back to the server, which makes WebP. The original function is put back when
+	// the window closes, so every other upload keeps the new way.
+	var pipelineRoute = null;
+
+	function classicUploads(on) {
+		var pipe = window.wp && wp.mediaUploadPipeline;
+		if (!pipe || typeof pipe.routeBatch !== 'function') {
+			return;
+		}
+		if (on && !pipelineRoute) {
+			pipelineRoute = pipe.routeBatch;
+			pipe.routeBatch = function () {
+				return undefined; // undefined = leave the files to the classic uploader.
+			};
+		} else if (!on && pipelineRoute) {
+			pipe.routeBatch = pipelineRoute;
+			pipelineRoute = null;
+		}
+	}
+
 	$add.on('click', function () {
 		if (!window.wp || !wp.media) {
 			return;
@@ -150,9 +175,11 @@
 
 			frame.on('open', function () {
 				setUploadFlag(true);
+				classicUploads(true);
 			});
 			frame.on('close', function () {
 				setUploadFlag(false);
+				classicUploads(false);
 			});
 
 			frame.on('select', function () {

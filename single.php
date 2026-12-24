@@ -74,6 +74,28 @@ while ( have_posts() ) :
 	}
 
 	$met_has_photos = met_hello_child_has_event_photos( $met_post_id );
+
+	// Render the article first, so the captions of removed repeats of the featured image
+	// are known when the hero is printed.
+	//
+	// Once the first build has run, our "Related stories" replace the plugin's block: it is
+	// taken off the content for this request, even when our section is hidden. Until then
+	// the plugin's block stays, moved under the photos when there are any.
+	$met_taken   = met_hello_child_related_take_over();
+	$met_related = ( ! $met_taken && $met_has_photos ) ? met_hello_child_detach_related_posts() : null;
+
+	// Remove repeats of the featured image and title while the content renders, and do not
+	// print the MetCPT summary box a second time (the facts are in the hero).
+	met_hello_child_dedupe_start( '' !== $met_hero_image ? $met_thumb_id : 0, (string) get_post_field( 'post_content', $met_post_id ) );
+	ob_start();
+	met_hello_child_without_metcpt_summary( 'the_content' );
+	$met_content = ob_get_clean();
+	met_hello_child_dedupe_stop();
+	$met_captions = met_hello_child_dedupe_captions();
+
+	if ( $met_related ) {
+		met_hello_child_restore_related_posts( $met_related );
+	}
 	?>
 
 	<main id="content" <?php post_class( 'site-main met-view met-single' ); ?>>
@@ -99,6 +121,9 @@ while ( have_posts() ) :
 					<?php if ( '' !== $met_hero_image ) : ?>
 						<figure class="post-hero__media">
 							<?php echo $met_hero_image; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built and escaped in met_hello_child_hero_image(). ?>
+							<?php if ( $met_captions ) : ?>
+								<figcaption class="post-hero__caption"><?php echo implode( '<br>', $met_captions ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- cleaned with wp_kses() in met_hello_child_caption_html(). ?></figcaption>
+							<?php endif; ?>
 						</figure>
 					<?php endif; ?>
 
@@ -193,19 +218,7 @@ while ( have_posts() ) :
 		$met_album_button();
 	}
 
-							// With event photos, the Related Posts block moves under the photos. Take its
-							// callback off while the content renders, and print it after the photos.
-							$met_related = $met_has_photos ? met_hello_child_detach_related_posts() : null;
-
-							// Remove repeats of the featured image and title while the content renders,
-							// and do not print the MetCPT summary box a second time (the facts are in the hero).
-							met_hello_child_dedupe_start( $met_thumb_id, (string) get_post_field( 'post_content', $met_post_id ) );
-							met_hello_child_without_metcpt_summary( 'the_content' );
-							met_hello_child_dedupe_stop();
-
-	if ( $met_related ) {
-		met_hello_child_restore_related_posts( $met_related );
-	}
+							echo $met_content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the filtered post content.
 
 							wp_link_pages(
 								array(
@@ -233,6 +246,15 @@ while ( have_posts() ) :
 						'title'   => $met_title,
 					)
 				);
+			}
+			?>
+
+			<?php
+			if ( met_hello_child_related_ready() ) {
+				$met_stories = met_hello_child_related_stories( $met_post_id );
+				if ( $met_stories ) {
+					get_template_part( 'template-parts/related-stories', null, array( 'items' => $met_stories ) );
+				}
 			}
 			?>
 

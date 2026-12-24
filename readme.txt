@@ -80,6 +80,23 @@ Maintenance during WordPress updates (drop-in):
 
 == Changelog ==
 
+= 1.15.0 =
+* Fix: photos added with the "Album photos" box are WebP again when WordPress uses
+  client-side media processing. While the box window is open, the upload goes to
+  the server, which makes the WebP file and all sub-sizes (quality 80, 2048px, no
+  camera data). If a JPEG copy is still written, it is replaced by WebP at the end of
+  the upload, and the box says so when that is not possible. Other uploads are not
+  changed.
+* New: "Related stories" under a post, three cards chosen by the words the stories
+  share, with a small bonus for a recent date and a shared category. Stored in post
+  meta and rebuilt in the background (WP-Cron) after a post is published, updated,
+  trashed or changes category. A page view never does the work. Call
+  met_hello_child_related_build_all() once after install. The Related Posts
+  Thumbnails block is taken off the content once the first build has run.
+* Changed: a repeated featured image that has a caption is removed from the post
+  body and its caption is kept, as a small caption under the hero image. Text is
+  never lost.
+
 = 1.14.0 =
 * New: post layout. One featured image in the hero, with the event facts (date,
   time, venue, organiser) when they are filled in. Label "Past event" or

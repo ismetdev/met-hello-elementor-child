@@ -8,6 +8,11 @@
  * photo, the upload is kept and the box shows a message. HEIC is refused with a
  * clear message, because the live server cannot read it.
  *
+ * Client-side media processing (WordPress 7.1 and later) would make JPEG sub-sizes in
+ * the browser. album-admin.js keeps the box's window on the classic upload, and
+ * met_hello_child_album_ensure_webp() repairs any photo that still ends with JPEG
+ * files, at the last step of the upload. See D53.
+ *
  * Quality 80 is applied with the wp_editor_set_quality filter, because
  * WP_Image_Editor::save() sets the quality again when the type changes. The filter
  * stays on until the sub-sizes are made, then is removed. Camera data (EXIF, XMP,
@@ -147,18 +152,181 @@ function met_hello_child_album_after_metadata( $metadata, $attachment_id ) {
 		return $metadata;
 	}
 
-	$dir = trailingslashit( dirname( get_attached_file( $attachment_id ) ) );
-	met_hello_child_strip_webp_metadata( get_attached_file( $attachment_id ) );
-	if ( ! empty( $metadata['sizes'] ) && is_array( $metadata['sizes'] ) ) {
+	met_hello_child_album_strip_all( $attachment_id, $metadata );
+
+	return $metadata;
+}
+
+/**
+ * Whether a photo from the box has a file that is not WebP: the attached file, or
+ * any sub-size. Such a photo went through the browser pipeline of WordPress
+ * (client-side media processing), which makes JPEG copies.
+ *
+ * @param int        $attachment_id Attachment ID.
+ * @param array|null $metadata      Metadata to judge. Default: the stored metadata.
+ * @return bool
+ */
+function met_hello_child_album_needs_repair( $attachment_id, $metadata = null ) {
+	if ( '1' !== (string) get_post_meta( $attachment_id, '_met_album_webp', true ) ) {
+		return false;
+	}
+
+	$file = get_attached_file( $attachment_id );
+	if ( ! $file || ! is_file( $file ) ) {
+		return false;
+	}
+
+	$is_webp = static function ( $name ) {
+		return 'webp' === strtolower( pathinfo( (string) $name, PATHINFO_EXTENSION ) );
+	};
+
+	if ( ! $is_webp( $file ) ) {
+		return true;
+	}
+
+	$metadata = is_array( $metadata ) ? $metadata : wp_get_attachment_metadata( $attachment_id );
+	if ( is_array( $metadata ) && ! empty( $metadata['sizes'] ) ) {
 		foreach ( $metadata['sizes'] as $size ) {
-			if ( ! empty( $size['file'] ) ) {
-				met_hello_child_strip_webp_metadata( $dir . $size['file'] );
+			if ( ! empty( $size['file'] ) && ! $is_webp( $size['file'] ) ) {
+				return true;
 			}
 		}
 	}
 
-	return $metadata;
+	return false;
 }
+
+/**
+ * Put a box photo right again after the browser pipeline wrote JPEG files: the
+ * attached file becomes the WebP, the JPEG copies are deleted, and all sub-sizes
+ * are made again as WebP at quality 80 without camera data.
+ *
+ * @param int        $attachment_id Attachment ID.
+ * @param array|null $metadata      Metadata sent by the pipeline. Default: stored.
+ * @return array|false New metadata, or false when the photo could not be repaired.
+ */
+function met_hello_child_album_repair( $attachment_id, $metadata = null ) {
+	$metadata = is_array( $metadata ) ? $metadata : wp_get_attachment_metadata( $attachment_id );
+	$metadata = is_array( $metadata ) ? $metadata : array();
+	$main     = get_attached_file( $attachment_id );
+	if ( ! $main || ! is_file( $main ) ) {
+		return false;
+	}
+	$dir = trailingslashit( dirname( $main ) );
+
+	// The WebP the box made on upload is kept as original_image. Use it when it is there.
+	$webp = '';
+	if ( ! empty( $metadata['original_image'] ) && 'webp' === strtolower( pathinfo( $metadata['original_image'], PATHINFO_EXTENSION ) ) && is_file( $dir . $metadata['original_image'] ) ) {
+		$webp = $dir . $metadata['original_image'];
+	} elseif ( 'webp' === strtolower( pathinfo( $main, PATHINFO_EXTENSION ) ) ) {
+		$webp = $main;
+	} else {
+		add_filter( 'wp_editor_set_quality', 'met_hello_child_album_quality', 99 );
+		$made = met_hello_child_album_make_webp( $main, false );
+		remove_filter( 'wp_editor_set_quality', 'met_hello_child_album_quality', 99 );
+		if ( false === $made ) {
+			return false;
+		}
+		$webp = $made;
+	}
+
+	// Delete every JPEG or PNG file of this photo, but never the WebP in use.
+	$delete = array( $main );
+	if ( ! empty( $metadata['sizes'] ) && is_array( $metadata['sizes'] ) ) {
+		foreach ( $metadata['sizes'] as $size ) {
+			if ( ! empty( $size['file'] ) ) {
+				$delete[] = $dir . $size['file'];
+			}
+		}
+	}
+	foreach ( array_unique( $delete ) as $path ) {
+		if ( $path !== $webp && 'webp' !== strtolower( pathinfo( $path, PATHINFO_EXTENSION ) ) && is_file( $path ) ) {
+			wp_delete_file( $path );
+		}
+	}
+	// Old WebP sub-sizes are made again below, so they are removed first.
+	if ( ! empty( $metadata['sizes'] ) && is_array( $metadata['sizes'] ) ) {
+		foreach ( $metadata['sizes'] as $size ) {
+			if ( ! empty( $size['file'] ) && is_file( $dir . $size['file'] ) && $dir . $size['file'] !== $webp ) {
+				wp_delete_file( $dir . $size['file'] );
+			}
+		}
+	}
+
+	update_attached_file( $attachment_id, $webp );
+	wp_update_post(
+		array(
+			'ID'             => $attachment_id,
+			'post_mime_type' => 'image/webp',
+		)
+	);
+
+	add_filter( 'wp_editor_set_quality', 'met_hello_child_album_quality', 99 );
+	if ( ! function_exists( 'wp_create_image_subsizes' ) ) {
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+	}
+	$fresh = wp_create_image_subsizes( $webp, $attachment_id );
+	remove_filter( 'wp_editor_set_quality', 'met_hello_child_album_quality', 99 );
+
+	if ( empty( $fresh['file'] ) ) {
+		return false;
+	}
+	unset( $fresh['original_image'] );
+
+	met_hello_child_album_strip_all( $attachment_id, $fresh );
+	wp_update_attachment_metadata( $attachment_id, $fresh );
+
+	return $fresh;
+}
+
+/**
+ * Remove camera data from the photo and its sub-sizes.
+ *
+ * @param int   $attachment_id Attachment ID.
+ * @param array $metadata      Attachment metadata.
+ */
+function met_hello_child_album_strip_all( $attachment_id, $metadata ) {
+	$file = get_attached_file( $attachment_id );
+	if ( ! $file ) {
+		return;
+	}
+	$dir = trailingslashit( dirname( $file ) );
+	met_hello_child_strip_webp_metadata( $file );
+	if ( ! empty( $metadata['sizes'] ) && is_array( $metadata['sizes'] ) ) {
+		foreach ( $metadata['sizes'] as $size ) {
+			if ( ! empty( $size['file'] ) && 'webp' === strtolower( pathinfo( $size['file'], PATHINFO_EXTENSION ) ) ) {
+				met_hello_child_strip_webp_metadata( $dir . $size['file'] );
+			}
+		}
+	}
+}
+
+/**
+ * The last step of client-side processing (the finalize request) runs this filter.
+ * A photo from the box that ended up with JPEG files is put right here, so the
+ * browser pipeline can never leave a JPEG behind.
+ *
+ * @param array $metadata      Attachment metadata.
+ * @param int   $attachment_id Attachment ID.
+ * @return array
+ */
+function met_hello_child_album_ensure_webp( $metadata, $attachment_id ) {
+	if ( ! met_hello_child_album_needs_repair( $attachment_id, $metadata ) ) {
+		return $metadata;
+	}
+
+	$fixed = met_hello_child_album_repair( $attachment_id, $metadata );
+	if ( false === $fixed ) {
+		update_post_meta( $attachment_id, '_met_album_convert_failed', '1' );
+
+		return $metadata;
+	}
+
+	delete_post_meta( $attachment_id, '_met_album_convert_failed' );
+
+	return $fixed;
+}
+add_filter( 'wp_generate_attachment_metadata', 'met_hello_child_album_ensure_webp', 100, 2 );
 
 /**
  * Refuse HEIC and non-photo files sent through the box, with a clear message.
@@ -191,6 +359,70 @@ function met_hello_child_album_upload_prefilter( $file ) {
 add_filter( 'wp_handle_upload_prefilter', 'met_hello_child_album_upload_prefilter' );
 
 /**
+ * Make a WebP copy of a photo: rotation fixed, at most 2048px, quality 80, camera
+ * data removed. The source file is deleted when the copy worked.
+ *
+ * @param string $source        Absolute path of the JPEG, PNG or WebP photo.
+ * @param bool   $delete_source Delete the source after a good copy.
+ * @return string|false Path of the WebP file, or false when it could not be made.
+ */
+function met_hello_child_album_make_webp( $source, $delete_source = true ) {
+	if ( ! wp_image_editor_supports( array( 'mime_type' => 'image/webp' ) ) ) {
+		return false;
+	}
+
+	$editor = wp_get_image_editor( $source );
+	if ( is_wp_error( $editor ) ) {
+		return false;
+	}
+
+	// Fix the rotation from the camera, then resize only when it is bigger.
+	if ( method_exists( $editor, 'maybe_exif_rotate' ) ) {
+		$editor->maybe_exif_rotate();
+	}
+
+	$size = $editor->get_size();
+	if ( ! empty( $size['width'] ) && max( $size['width'], $size['height'] ) > MET_HELLO_CHILD_ALBUM_MAX_SIDE ) {
+		$resized = $editor->resize( MET_HELLO_CHILD_ALBUM_MAX_SIDE, MET_HELLO_CHILD_ALBUM_MAX_SIDE, false );
+		if ( is_wp_error( $resized ) ) {
+			return false;
+		}
+	}
+
+	// Drop camera data now (Imagick keeps the color profile). The result is checked
+	// again after the save.
+	if ( $editor instanceof WP_Image_Editor_Imagick && method_exists( $editor, 'strip_meta' ) ) {
+		try {
+			$strip = new ReflectionMethod( $editor, 'strip_meta' );
+			if ( PHP_VERSION_ID < 80100 ) {
+				$strip->setAccessible( true ); // Needed before PHP 8.1, deprecated in 8.5.
+			}
+			$strip->invoke( $editor );
+		} catch ( Exception $e ) {
+			unset( $e ); // The chunk check below still removes it.
+		}
+	}
+
+	$editor->set_quality( MET_HELLO_CHILD_ALBUM_QUALITY );
+
+	$dir   = dirname( $source );
+	$base  = preg_replace( '~-scaled$~', '', pathinfo( $source, PATHINFO_FILENAME ) );
+	$name  = wp_unique_filename( $dir, $base . '.webp' );
+	$saved = $editor->save( trailingslashit( $dir ) . $name, 'image/webp' );
+	if ( is_wp_error( $saved ) || empty( $saved['path'] ) || ! file_exists( $saved['path'] ) ) {
+		return false;
+	}
+
+	met_hello_child_strip_webp_metadata( $saved['path'] );
+
+	if ( $delete_source && $saved['path'] !== $source && file_exists( $source ) ) {
+		wp_delete_file( $source );
+	}
+
+	return $saved['path'];
+}
+
+/**
  * Convert the uploaded photo.
  *
  * @param array $upload Result of the upload: file, url and type, or error.
@@ -212,76 +444,19 @@ function met_hello_child_album_convert_upload( $upload ) {
 	add_filter( 'wp_generate_attachment_metadata', 'met_hello_child_album_after_metadata', 99, 2 );
 
 	$source = $upload['file'];
-	$fail   = static function () {
+	$webp   = met_hello_child_album_make_webp( $source );
+	if ( false === $webp ) {
 		met_hello_child_album_upload_result( 'failed' );
-	};
-
-	if ( ! wp_image_editor_supports( array( 'mime_type' => 'image/webp' ) ) ) {
-		$fail();
 
 		return $upload;
-	}
-
-	$editor = wp_get_image_editor( $source );
-	if ( is_wp_error( $editor ) ) {
-		$fail();
-
-		return $upload;
-	}
-
-	// Fix the rotation from the camera, then resize only when it is bigger.
-	if ( method_exists( $editor, 'maybe_exif_rotate' ) ) {
-		$editor->maybe_exif_rotate();
-	}
-
-	$size = $editor->get_size();
-	if ( ! empty( $size['width'] ) && max( $size['width'], $size['height'] ) > MET_HELLO_CHILD_ALBUM_MAX_SIDE ) {
-		$resized = $editor->resize( MET_HELLO_CHILD_ALBUM_MAX_SIDE, MET_HELLO_CHILD_ALBUM_MAX_SIDE, false );
-		if ( is_wp_error( $resized ) ) {
-			$fail();
-
-			return $upload;
-		}
-	}
-
-	// Drop camera data now (Imagick keeps the color profile). The result is checked
-	// again after the save.
-	if ( $editor instanceof WP_Image_Editor_Imagick && method_exists( $editor, 'strip_meta' ) ) {
-		try {
-			$strip = new ReflectionMethod( $editor, 'strip_meta' );
-			if ( PHP_VERSION_ID < 80100 ) {
-				$strip->setAccessible( true ); // Needed before PHP 8.1, deprecated in 8.5.
-			}
-			$strip->invoke( $editor );
-		} catch ( Exception $e ) {
-			unset( $e ); // The chunk check below still removes it.
-		}
-	}
-
-	$editor->set_quality( MET_HELLO_CHILD_ALBUM_QUALITY );
-
-	$dir   = dirname( $source );
-	$base  = pathinfo( $source, PATHINFO_FILENAME );
-	$name  = wp_unique_filename( $dir, $base . '.webp' );
-	$saved = $editor->save( trailingslashit( $dir ) . $name, 'image/webp' );
-	if ( is_wp_error( $saved ) || empty( $saved['path'] ) || ! file_exists( $saved['path'] ) ) {
-		$fail();
-
-		return $upload;
-	}
-
-	met_hello_child_strip_webp_metadata( $saved['path'] );
-
-	if ( $saved['path'] !== $source && file_exists( $source ) ) {
-		wp_delete_file( $source );
 	}
 
 	met_hello_child_album_upload_result( 'webp' );
 
-	$upload['file'] = $saved['path'];
+	$upload['file'] = $webp;
 	$upload['type'] = 'image/webp';
 	if ( ! empty( $upload['url'] ) ) {
-		$upload['url'] = str_replace( wp_basename( $source ), wp_basename( $saved['path'] ), $upload['url'] );
+		$upload['url'] = str_replace( wp_basename( $source ), wp_basename( $webp ), $upload['url'] );
 	}
 
 	return $upload;
@@ -313,6 +488,19 @@ add_action( 'add_attachment', 'met_hello_child_album_mark_upload' );
  * @return array
  */
 function met_hello_child_album_attachment_js( $response, $attachment ) {
+	// A box photo with JPEG files: repair it now. If that fails, the box says so.
+	if ( met_hello_child_album_needs_repair( $attachment->ID ) ) {
+		if ( false !== met_hello_child_album_repair( $attachment->ID ) ) {
+			delete_post_meta( $attachment->ID, '_met_album_convert_failed' );
+			$fresh = wp_prepare_attachment_for_js( $attachment->ID );
+			if ( is_array( $fresh ) ) {
+				$response = $fresh;
+			}
+		} else {
+			update_post_meta( $attachment->ID, '_met_album_convert_failed', '1' );
+		}
+	}
+
 	if ( '1' === (string) get_post_meta( $attachment->ID, '_met_album_convert_failed', true ) ) {
 		$response['metAlbumFailed'] = true;
 	}
