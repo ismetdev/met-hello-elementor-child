@@ -8,10 +8,10 @@
  * at the Facebook album. single.php renders a "View the full album" button when
  * it is set, and the [met_posts layout="album"] card marks it. See DECISIONS D46.
  *
- * Since 1.13.0 an album also has a date, a venue, a featured flag and, for the old
- * albums only, the IDs of photos already in the media library (_met_album_photos).
- * met_hello_child_get_album() returns all of it, with fallbacks. New photos are
- * never imported: D46 stands.
+ * Since 1.13.0 an album also has a date, a venue, a featured flag and the IDs of
+ * its photos (_met_album_photos). met_hello_child_get_album() returns all of it,
+ * with fallbacks. Since 1.14.0 an album may hold up to 20 photos on this site, added
+ * with the "Album photos" box, and the Facebook button is a choice. See D52.
  *
  * @package MetHelloElementorChild
  */
@@ -33,15 +33,54 @@ function met_hello_child_get_album_url( $post_id = null ) {
 }
 
 /**
- * Register the "External album" meta box on the Post edit screen.
+ * Most photos that can be added to an album. Albums that already hold more keep
+ * all of them.
+ */
+define( 'MET_HELLO_CHILD_ALBUM_LIMIT', 20 );
+
+/**
+ * Whether the Facebook album button is on for a post.
+ *
+ * _met_album_fb_show is '1' or '0'. When it was never saved, the post is an older
+ * one: the button shows when it has a link, as before.
+ *
+ * @param int $post_id Post ID.
+ * @return bool
+ */
+function met_hello_child_album_button_enabled( $post_id ) {
+	$flag = get_post_meta( (int) $post_id, '_met_album_fb_show', true );
+	$url  = met_hello_child_get_album_url( $post_id );
+
+	if ( '' === $url ) {
+		return false;
+	}
+
+	return '' === $flag ? true : '1' === (string) $flag;
+}
+
+/**
+ * The link for the Facebook album button, or '' when the button is off.
+ *
+ * @param int|null $post_id Post ID, or null for the current post.
+ * @return string
+ */
+function met_hello_child_get_album_button_url( $post_id = null ) {
+	$post_id = $post_id ? (int) $post_id : (int) get_the_ID();
+
+	return met_hello_child_album_button_enabled( $post_id ) ? met_hello_child_get_album_url( $post_id ) : '';
+}
+
+/**
+ * Register the "Album photos" meta box on the Post edit screen. It sits under the
+ * editor. album-admin.js hides it until the Gallery category is ticked.
  */
 function met_hello_child_add_album_meta_box() {
 	add_meta_box(
 		'met_hello_child_album',
-		__( 'External album', 'met-hello-child' ),
+		__( 'Album photos', 'met-hello-child' ),
 		'met_hello_child_render_album_meta_box',
 		'post',
-		'side',
+		'normal',
 		'default'
 	);
 }
@@ -186,7 +225,7 @@ function met_hello_child_get_album( $post_id = null ) {
 	$photos = met_hello_child_valid_image_ids( met_hello_child_parse_id_list( get_post_meta( $post_id, '_met_album_photos', true ) ) );
 
 	return array(
-		'url'         => met_hello_child_get_album_url( $post_id ),
+		'url'         => met_hello_child_get_album_button_url( $post_id ),
 		'date'        => $date,
 		'date_label'  => '' === $date ? '' : met_hello_child_album_format_date( $date ),
 		'timestamp'   => '' === $date ? 0 : (int) strtotime( $date . ' 12:00:00 UTC' ),
@@ -198,7 +237,48 @@ function met_hello_child_get_album( $post_id = null ) {
 }
 
 /**
- * Render the "External album" meta box fields.
+ * Apply the 20 photo limit to a submitted list.
+ *
+ * Photos already in the album are always kept, in the submitted order. New photos
+ * are added only while the album stays at or under the limit, so an album that
+ * already holds more (the old ones hold up to 113) opens and saves whole, and only
+ * adding is blocked.
+ *
+ * @param int[] $submitted Submitted attachment IDs, in order.
+ * @param int[] $existing  IDs already saved on the post.
+ * @param int   $dropped   Receives how many new photos were left out.
+ * @return int[]
+ */
+function met_hello_child_limit_album_photos( array $submitted, array $existing, &$dropped = 0 ) {
+	$dropped = 0;
+	$valid   = met_hello_child_valid_image_ids( $submitted );
+	$known   = array_flip( $existing );
+	$kept    = 0;
+
+	foreach ( $valid as $id ) {
+		if ( isset( $known[ $id ] ) ) {
+			++$kept;
+		}
+	}
+
+	$room   = max( 0, MET_HELLO_CHILD_ALBUM_LIMIT - $kept );
+	$result = array();
+	foreach ( $valid as $id ) {
+		if ( isset( $known[ $id ] ) ) {
+			$result[] = $id;
+		} elseif ( $room > 0 ) {
+			$result[] = $id;
+			--$room;
+		} else {
+			++$dropped;
+		}
+	}
+
+	return $result;
+}
+
+/**
+ * Render the "Album photos" meta box.
  *
  * @param WP_Post $post Current Post being edited.
  */
@@ -209,68 +289,111 @@ function met_hello_child_render_album_meta_box( $post ) {
 	$met_album_date     = met_hello_child_clean_ymd( get_post_meta( $post->ID, '_met_album_date', true ) );
 	$met_album_venue    = get_post_meta( $post->ID, '_met_album_venue', true );
 	$met_album_featured = '1' === (string) get_post_meta( $post->ID, '_met_album_featured', true );
-	$met_album_photos   = met_hello_child_valid_image_ids( met_hello_child_parse_id_list( get_post_meta( $post->ID, '_met_album_photos', true ) ) );
+	$met_fb_on          = met_hello_child_album_button_enabled( $post->ID );
+	$met_photos         = met_hello_child_valid_image_ids( met_hello_child_parse_id_list( get_post_meta( $post->ID, '_met_album_photos', true ) ) );
+	$met_total          = count( $met_photos );
+	$met_limit          = MET_HELLO_CHILD_ALBUM_LIMIT;
+	$met_event_date     = met_hello_child_clean_ymd( get_post_meta( $post->ID, 'event_date', true ) );
+	$met_event_venue    = trim( (string) get_post_meta( $post->ID, 'event_venue', true ) );
+	$met_event_label    = '' === $met_event_date ? '' : met_hello_child_album_format_date( $met_event_date );
 	?>
-	<p>
-		<label for="met_album_url"><strong><?php esc_html_e( 'Album URL', 'met-hello-child' ); ?></strong></label>
-	</p>
-	<p>
-		<input type="url" class="widefat" id="met_album_url" name="met_album_url" value="<?php echo esc_attr( $met_album_url ); ?>" placeholder="https://facebook.com/...">
-	</p>
-	<p class="description">
-		<?php esc_html_e( 'Paste the public link to the Facebook album (or any external gallery). When set, the album page shows a "View the full album" button and the gallery marks the card "On Facebook".', 'met-hello-child' ); ?>
-	</p>
+	<div class="met-aa" data-met-aa data-limit="<?php echo esc_attr( $met_limit ); ?>">
+		<p class="met-aa__count" data-aa-count aria-live="polite">
+			<?php echo esc_html( met_hello_child_album_count_label( $met_total ) ); ?>
+		</p>
+		<ul class="met-aa__list" data-aa-list>
+			<?php foreach ( $met_photos as $met_index => $met_id ) : ?>
+				<li class="met-aa__item" data-id="<?php echo esc_attr( $met_id ); ?>">
+					<?php echo wp_get_attachment_image( $met_id, 'thumbnail', false, array( 'alt' => '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core escapes it. ?>
+					<span class="met-aa__num"><?php echo esc_html( $met_index + 1 ); ?></span>
+					<span class="met-aa__tools">
+						<button type="button" class="button-link met-aa__move" data-move="-1" aria-label="<?php esc_attr_e( 'Move earlier', 'met-hello-child' ); ?>">&larr;</button>
+						<button type="button" class="button-link met-aa__move" data-move="1" aria-label="<?php esc_attr_e( 'Move later', 'met-hello-child' ); ?>">&rarr;</button>
+						<button type="button" class="button-link met-aa__remove" data-remove aria-label="<?php esc_attr_e( 'Remove from album', 'met-hello-child' ); ?>">&times;</button>
+					</span>
+				</li>
+			<?php endforeach; ?>
+		</ul>
+		<input type="hidden" name="met_album_photos" value="<?php echo esc_attr( implode( ',', $met_photos ) ); ?>" data-aa-ids>
+		<p>
+			<button type="button" class="button button-primary" data-aa-add><?php esc_html_e( 'Add photos', 'met-hello-child' ); ?></button>
+			<span class="description met-aa__help"><?php esc_html_e( 'Drag photos to change the order, or use the arrow buttons. Removing a photo only takes it out of this album.', 'met-hello-child' ); ?></span>
+		</p>
+		<p class="met-aa__msg" data-aa-msg role="status"></p>
+		<p class="description">
+			<?php
+			echo esc_html(
+				sprintf(
+					/* translators: %d: photo limit. */
+					__( 'Photos you add here are saved as WebP, at most 2048px wide, at quality 80. An album can hold %d photos.', 'met-hello-child' ),
+					$met_limit
+				)
+			);
+			?>
+		</p>
 
-	<p>
-		<label for="met_album_date"><strong><?php esc_html_e( 'Album date', 'met-hello-child' ); ?></strong></label>
-	</p>
-	<p>
-		<input type="date" class="widefat" id="met_album_date" name="met_album_date" value="<?php echo esc_attr( $met_album_date ); ?>">
-	</p>
-	<p class="description">
-		<?php esc_html_e( 'The day of the event. Empty uses the event date, then the post date. The gallery sorts by this date.', 'met-hello-child' ); ?>
-	</p>
+		<hr>
 
-	<p>
-		<label for="met_album_venue"><strong><?php esc_html_e( 'Venue', 'met-hello-child' ); ?></strong></label>
-	</p>
-	<p>
-		<input type="text" class="widefat" id="met_album_venue" name="met_album_venue" value="<?php echo esc_attr( $met_album_venue ); ?>">
-	</p>
-	<p class="description">
-		<?php esc_html_e( 'Empty uses the event venue. If both are empty, no venue shows.', 'met-hello-child' ); ?>
-	</p>
-
-	<p>
-		<label for="met_album_featured">
-			<input type="checkbox" id="met_album_featured" name="met_album_featured" value="1" <?php checked( $met_album_featured ); ?>>
-			<strong><?php esc_html_e( 'Feature this album', 'met-hello-child' ); ?></strong>
-		</label>
-	</p>
-	<p class="description">
-		<?php esc_html_e( 'The newest featured album shows above the gallery grid.', 'met-hello-child' ); ?>
-	</p>
-
-	<p>
-		<strong><?php esc_html_e( 'Photos on this site', 'met-hello-child' ); ?></strong><br>
-		<?php
-		echo esc_html(
-			sprintf(
-				/* translators: %s: number of photos. */
-				_n( '%s photo', '%s photos', count( $met_album_photos ), 'met-hello-child' ),
-				number_format_i18n( count( $met_album_photos ) )
-			)
-		);
-		?>
-	</p>
-	<p class="description">
-		<?php esc_html_e( 'Read only. Used by the old albums whose photos are already in the media library.', 'met-hello-child' ); ?>
-	</p>
+		<div class="met-aa__fields">
+			<p>
+				<label for="met_album_date"><strong><?php esc_html_e( 'Event date', 'met-hello-child' ); ?></strong></label><br>
+				<input type="date" id="met_album_date" name="met_album_date" value="<?php echo esc_attr( $met_album_date ); ?>">
+				<?php if ( '' !== $met_event_label ) : ?>
+					<span class="description met-aa__hint" data-aa-datehint data-for="met_album_date">
+						<?php
+						/* translators: %s: the event date. */
+						echo esc_html( sprintf( __( 'Empty uses the event date: %s', 'met-hello-child' ), $met_event_label ) );
+						?>
+					</span>
+				<?php else : ?>
+					<span class="description met-aa__hint"><?php esc_html_e( 'Empty uses the event date, then the post date. The gallery sorts by this date.', 'met-hello-child' ); ?></span>
+				<?php endif; ?>
+			</p>
+			<p>
+				<label for="met_album_venue"><strong><?php esc_html_e( 'Venue', 'met-hello-child' ); ?></strong></label><br>
+				<input type="text" class="widefat" id="met_album_venue" name="met_album_venue" value="<?php echo esc_attr( $met_album_venue ); ?>" placeholder="<?php echo esc_attr( $met_event_venue ); ?>">
+			</p>
+			<p>
+				<label for="met_album_featured">
+					<input type="checkbox" id="met_album_featured" name="met_album_featured" value="1" <?php checked( $met_album_featured ); ?>>
+					<strong><?php esc_html_e( 'Feature this album', 'met-hello-child' ); ?></strong>
+				</label><br>
+				<span class="description"><?php esc_html_e( 'The newest featured album shows above the gallery grid.', 'met-hello-child' ); ?></span>
+			</p>
+			<p>
+				<label for="met_album_fb_show">
+					<input type="checkbox" id="met_album_fb_show" name="met_album_fb_show" value="1" <?php checked( $met_fb_on ); ?> data-aa-fb>
+					<strong><?php esc_html_e( 'Show Facebook album button on this post', 'met-hello-child' ); ?></strong>
+				</label>
+			</p>
+			<p data-aa-fbfields>
+				<label for="met_album_url"><strong><?php esc_html_e( 'Facebook album link', 'met-hello-child' ); ?></strong></label><br>
+				<input type="url" class="widefat" id="met_album_url" name="met_album_url" value="<?php echo esc_attr( $met_album_url ); ?>" placeholder="https://facebook.com/...">
+			</p>
+		</div>
+	</div>
 	<?php
 }
 
 /**
- * Save the "External album" meta box fields.
+ * The count line of the Album photos box: "8 of 20 photos", or "113 photos" when
+ * an old album is over the limit.
+ *
+ * @param int $count Number of photos.
+ * @return string
+ */
+function met_hello_child_album_count_label( $count ) {
+	if ( $count > MET_HELLO_CHILD_ALBUM_LIMIT ) {
+		/* translators: %s: number of photos. */
+		return sprintf( _n( '%s photo', '%s photos', $count, 'met-hello-child' ), number_format_i18n( $count ) );
+	}
+
+	/* translators: 1: number of photos, 2: photo limit. */
+	return sprintf( __( '%1$s of %2$s photos', 'met-hello-child' ), number_format_i18n( $count ), number_format_i18n( MET_HELLO_CHILD_ALBUM_LIMIT ) );
+}
+
+/**
+ * Save the "Album photos" meta box fields.
  *
  * @param int $post_id Post ID being saved.
  */
@@ -292,11 +415,39 @@ function met_hello_child_save_album_meta( $post_id ) {
 		return;
 	}
 
-	// Album URL.
-	$met_album_url = isset( $_POST['met_album_url'] ) ? esc_url_raw( wp_unslash( $_POST['met_album_url'] ), array( 'http', 'https' ) ) : '';
-	met_hello_child_save_meta_value( $post_id, '_met_album_url', $met_album_url );
+	// Photos. Only when the field was sent, so a save that does not carry the box
+	// never changes the list.
+	if ( isset( $_POST['met_album_photos'] ) ) {
+		$met_submitted = met_hello_child_parse_id_list( sanitize_text_field( wp_unslash( $_POST['met_album_photos'] ) ) );
+		$met_existing  = met_hello_child_valid_image_ids( met_hello_child_parse_id_list( get_post_meta( $post_id, '_met_album_photos', true ) ) );
+		$met_final     = met_hello_child_limit_album_photos( $met_submitted, $met_existing, $met_dropped );
+		met_hello_child_save_meta_value( $post_id, '_met_album_photos', implode( ',', $met_final ) );
 
-	// Album date: a strict Y-m-d, anything else is dropped.
+		if ( $met_dropped > 0 ) {
+			set_transient(
+				'met_hello_child_album_notice_' . get_current_user_id(),
+				sprintf(
+					/* translators: 1: number of photos left out, 2: photo limit. */
+					_n( '%1$d photo was not added. An album can hold %2$d photos.', '%1$d photos were not added. An album can hold %2$d photos.', $met_dropped, 'met-hello-child' ),
+					$met_dropped,
+					MET_HELLO_CHILD_ALBUM_LIMIT
+				),
+				120
+			);
+		}
+	}
+
+	// Facebook button: a choice. The link is kept when the box is unticked.
+	$met_fb_on = isset( $_POST['met_album_fb_show'] );
+	if ( $met_fb_on ) {
+		$met_album_url = isset( $_POST['met_album_url'] ) ? esc_url_raw( wp_unslash( $_POST['met_album_url'] ), array( 'http', 'https' ) ) : '';
+		met_hello_child_save_meta_value( $post_id, '_met_album_url', $met_album_url );
+		update_post_meta( $post_id, '_met_album_fb_show', '1' );
+	} elseif ( '' !== (string) get_post_meta( $post_id, '_met_album_url', true ) || '' !== (string) get_post_meta( $post_id, '_met_album_fb_show', true ) ) {
+		update_post_meta( $post_id, '_met_album_fb_show', '0' );
+	}
+
+	// Event date: a strict Y-m-d, anything else is dropped.
 	$met_album_date = isset( $_POST['met_album_date'] ) ? met_hello_child_clean_ymd( sanitize_text_field( wp_unslash( $_POST['met_album_date'] ) ) ) : '';
 	met_hello_child_save_meta_value( $post_id, '_met_album_date', $met_album_date );
 
@@ -306,10 +457,74 @@ function met_hello_child_save_album_meta( $post_id ) {
 
 	// Featured: "1" or absent.
 	met_hello_child_save_meta_value( $post_id, '_met_album_featured', isset( $_POST['met_album_featured'] ) ? '1' : '' );
-
-	// _met_album_photos is read only here. It is filled in by script, never by this form.
 }
 add_action( 'save_post_post', 'met_hello_child_save_album_meta' );
+
+/**
+ * Tell the editor when photos were left out because of the limit.
+ */
+function met_hello_child_album_admin_notice() {
+	$key  = 'met_hello_child_album_notice_' . get_current_user_id();
+	$text = get_transient( $key );
+	if ( ! $text ) {
+		return;
+	}
+
+	delete_transient( $key );
+	printf( '<div class="notice notice-warning is-dismissible"><p>%s</p></div>', esc_html( $text ) );
+}
+add_action( 'admin_notices', 'met_hello_child_album_admin_notice' );
+
+/**
+ * Load the Album photos box script and styles on the post editor.
+ *
+ * @param string $hook Admin page hook.
+ */
+function met_hello_child_album_admin_assets( $hook ) {
+	if ( ! in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) {
+		return;
+	}
+
+	$screen = get_current_screen();
+	if ( ! $screen || 'post' !== $screen->post_type ) {
+		return;
+	}
+
+	$post_id = isset( $GLOBALS['post']->ID ) ? (int) $GLOBALS['post']->ID : 0;
+	wp_enqueue_media( $post_id ? array( 'post' => $post_id ) : array() );
+
+	wp_enqueue_style( 'met-hello-child-album-admin', MET_HELLO_CHILD_URI . 'assets/css/album-admin.css', array(), MET_HELLO_CHILD_VERSION );
+	wp_enqueue_script( 'met-hello-child-album-admin', MET_HELLO_CHILD_URI . 'assets/js/album-admin.js', array( 'jquery', 'jquery-ui-sortable' ), MET_HELLO_CHILD_VERSION, true );
+
+	$term = get_term_by( 'slug', met_hello_child_gallery_slug(), 'category' );
+	wp_localize_script(
+		'met-hello-child-album-admin',
+		'metAlbumAdmin',
+		array(
+			'limit'         => MET_HELLO_CHILD_ALBUM_LIMIT,
+			'galleryTermId' => $term ? (int) $term->term_id : 0,
+			'uploadNonce'   => wp_create_nonce( 'met_hello_child_album_upload' ),
+			'i18n'          => array(
+				/* translators: 1: number of photos, 2: photo limit. */
+				'countOf'   => __( '%1$s of %2$s photos', 'met-hello-child' ),
+				/* translators: %s: number of photos. */
+				'countOver' => __( '%s photos', 'met-hello-child' ),
+				'full'      => __( 'This album has 20 photos. Remove one to add another.', 'met-hello-child' ),
+				'over'      => __( 'This album already has more than 20 photos. You can reorder or remove photos, but not add more.', 'met-hello-child' ),
+				/* translators: %s: number of photos that still fit. */
+				'tooMany'   => __( 'Only %s more photos fit. The rest were not added.', 'met-hello-child' ),
+				'title'     => __( 'Add photos to the album', 'met-hello-child' ),
+				'button'    => __( 'Add to album', 'met-hello-child' ),
+				'removed'   => __( 'Photo removed from the album. The file stays in the media library.', 'met-hello-child' ),
+				'keepWebp'  => __( 'This photo could not be converted to WebP. It was uploaded as it is.', 'met-hello-child' ),
+				'earlier'   => __( 'Move earlier', 'met-hello-child' ),
+				'later'     => __( 'Move later', 'met-hello-child' ),
+				'remove'    => __( 'Remove from album', 'met-hello-child' ),
+			),
+		)
+	);
+}
+add_action( 'admin_enqueue_scripts', 'met_hello_child_album_admin_assets' );
 
 /**
  * Store a meta value, or delete the key when the value is empty.

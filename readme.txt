@@ -80,6 +80,25 @@ Maintenance during WordPress updates (drop-in):
 
 == Changelog ==
 
+= 1.14.0 =
+* New: post layout. One featured image in the hero, with the event facts (date,
+  time, venue, organiser) when they are filled in. Label "Past event" or
+  "Upcoming event". Byline "Event report by" or "Posted by", Share button, and a
+  larger first paragraph.
+* New: repeats of the featured image and the post title are dropped from the post
+  body when the page renders. Saved content is not changed.
+* New: the hero image gets a sharp source for 2x and 3x screens, a correct `sizes`,
+  is never enlarged past its file and never cropped.
+* New: "Updated" date, shown only after a person edits the title, content or event
+  details of a published post on a later day.
+* New: "Album photos" box under the editor when Gallery is ticked. Add up to 20
+  photos with the Media Library, drag or use buttons to order them. Photos added
+  there are saved as WebP, at most 2048px, quality 80. HEIC is refused.
+* New: "Show Facebook album button on this post" choice. Posts that already had a
+  link keep their button.
+* New: events in the Gallery show an "Event photos" section under the article.
+* Changed: the "External album" box is now the "Album photos" box.
+
 = 1.13.0 =
 * New: Gallery page redesign. `[met_posts category="gallery" layout="gallery"]`
   prints every album sorted by album date, with search, year filter, a live

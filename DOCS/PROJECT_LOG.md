@@ -20,6 +20,20 @@ transcripts, moved to the archive with those entries.
 
 ---
 
+## 2026-12-24: v1.14.0 event post layout and Album photos box (built, tested on local, NOT released)
+
+Commits stay local. No push, tag, release or deploy until the owner approves.
+
+- **Post layout** (`single.php`, `assets/css/single-event.css`): petrol hero with label, title, one featured image and the event facts, byline with Share, large first paragraph. [D52](DECISIONS.md#d52).
+- **One featured image** (`inc/image-dedupe.php`): repeats dropped at render time only. Hero image with `sizes` for the layout, never enlarged, never cropped, whole at up to 560px high.
+- **Updated date** (`inc/post-layout.php`): `_met_content_updated`, set only by a person editing title, content or event details.
+- **Album photos box** (`inc/albums.php`, `assets/js/album-admin.js`): shows with the Gallery category, Media Library picker, drag and arrow ordering, limit 20 checked in the browser and on the server, Facebook button choice.
+- **WebP upload step** (`inc/album-upload.php`): only for uploads from the box.
+- **Event photos** (`template-parts/event-photos.php`): events in the Gallery show their photos under the article.
+- Version 1.14.0 in `style.css` and `functions.php`. "Requires at least" stays 6.0: no WP_HTML_Tag_Processor is used.
+
+---
+
 ## 2026-12-23: v1.13.0 gallery redesign (built, tested on local, NOT released)
 
 Commits stay local. No push, tag, release or deploy until the owner approves the hand-over.

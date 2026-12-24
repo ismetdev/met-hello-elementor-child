@@ -354,6 +354,10 @@ function met_hello_child_page_has_gallery_layout() {
  * an old Elementor album (template elementor_header_footer) with an external
  * album link and no photos on this site.
  *
+ * Two kinds of gallery post keep the post layout (single.php) instead: an event
+ * with photos that is not an old Elementor album shows its photos under the
+ * article. See met_hello_child_has_event_photos() and D52.
+ *
  * @param int $post_id Post ID.
  * @return bool
  */
@@ -362,12 +366,29 @@ function met_hello_child_is_album_post( $post_id ) {
 		return false;
 	}
 
+	$old = 'elementor_header_footer' === get_page_template_slug( $post_id );
+
 	$album = met_hello_child_get_album( $post_id );
 	if ( $album['photo_count'] > 0 ) {
-		return true;
+		return $old || ! met_hello_child_is_event_post( $post_id );
 	}
 
-	return '' !== $album['url'] && 'elementor_header_footer' === get_page_template_slug( $post_id );
+	return '' !== $album['url'] && $old;
+}
+
+/**
+ * Whether a post is an event in the Gallery with photos, shown with the post
+ * layout and a photo section under the article.
+ *
+ * @param int $post_id Post ID.
+ * @return bool
+ */
+function met_hello_child_has_event_photos( $post_id ) {
+	return 'post' === get_post_type( $post_id )
+		&& has_term( met_hello_child_gallery_slug(), 'category', $post_id )
+		&& met_hello_child_is_event_post( $post_id )
+		&& ! met_hello_child_is_album_post( $post_id )
+		&& met_hello_child_get_album( $post_id )['photo_count'] > 0;
 }
 
 /**
@@ -439,8 +460,9 @@ add_action( 'template_redirect', 'met_hello_child_gallery_redirect_pages', 9 );
 function met_hello_child_enqueue_gallery_assets() {
 	$is_gallery = met_hello_child_page_has_gallery_layout();
 	$is_album   = met_hello_child_is_album_view();
+	$is_photos  = is_singular( 'post' ) && ! $is_album && met_hello_child_has_event_photos( get_queried_object_id() );
 
-	if ( ! $is_gallery && ! $is_album ) {
+	if ( ! $is_gallery && ! $is_album && ! $is_photos ) {
 		return;
 	}
 
@@ -461,7 +483,7 @@ function met_hello_child_enqueue_gallery_assets() {
 		);
 	}
 
-	if ( $is_album ) {
+	if ( $is_album || $is_photos ) {
 		wp_enqueue_style( 'met-hello-child-album', MET_HELLO_CHILD_URI . 'assets/css/album.css', array( 'met-hello-child-gallery' ), MET_HELLO_CHILD_VERSION );
 		wp_enqueue_script(
 			'met-hello-child-album',

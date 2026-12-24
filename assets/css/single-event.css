@@ -1,0 +1,409 @@
+/**
+ * Single post layout (single.php) since 1.14.0: the petrol hero with the label, the
+ * title, one featured image and the event facts; the byline; the lead paragraph;
+ * and the "Event photos" section.
+ *
+ * Loads after theme.css on single posts. Breakpoints: wide above 1000px (text left,
+ * image right), 1000px and below (title, image, facts in 4 columns), 600px and
+ * below (facts as rows). See DECISIONS D52.
+ */
+
+/* Hero --------------------------------------------------------------------- */
+
+.met-single .post-hero {
+	padding: clamp(40px, 5vw, 72px) 0 clamp(40px, 5vw, 64px);
+}
+
+.met-single .post-hero__inner {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-areas: "head" "media" "facts";
+	gap: var(--space-6) clamp(32px, 5vw, 72px);
+	max-width: var(--container);
+}
+
+.met-single .post-hero:not(.post-hero--media) .post-hero__inner {
+	grid-template-columns: minmax(0, 74ch);
+	grid-template-areas: "head" "facts";
+}
+
+.met-single .post-hero__head {
+	grid-area: head;
+	min-width: 0;
+}
+
+.met-single .post-hero__media {
+	grid-area: media;
+	display: flex;
+	justify-content: flex-start;
+	margin: 0;
+}
+
+/* Never enlarged past the file (--w), never cropped, whole at up to 560px high. */
+.met-single .post-hero__img {
+	display: block;
+	width: auto;
+	height: auto;
+	max-width: min(100%, var(--w, 100%));
+	max-height: 560px;
+	object-fit: contain;
+	border-radius: var(--radius-lg);
+	box-shadow: 0 2px 4px rgba(15, 20, 25, 0.12), 0 18px 44px rgba(0, 0, 0, 0.28);
+}
+
+/* Facts -------------------------------------------------------------------- */
+
+.met-single .post-facts {
+	grid-area: facts;
+	display: grid;
+	grid-template-columns: repeat(var(--facts, 4), minmax(0, 1fr));
+	gap: var(--space-5) var(--space-6);
+	margin: 0;
+	padding-top: var(--space-5);
+	border-top: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.met-single .post-facts__row {
+	min-width: 0;
+}
+
+.met-single .post-facts dt {
+	margin: 0 0 4px;
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--gold-soft);
+}
+
+.met-single .post-facts dd {
+	margin: 0;
+	font-size: var(--text-base);
+	line-height: 1.45;
+	color: #fff;
+	overflow-wrap: anywhere;
+}
+
+@media (min-width: 1001px) {
+	.met-single .post-hero--media .post-hero__inner {
+		grid-template-columns: minmax(0, 1fr) 560px;
+		grid-template-areas: "head media" "facts media";
+		grid-template-rows: auto auto;
+		align-content: center;
+	}
+
+	.met-single .post-hero--media .post-hero__head {
+		align-self: end;
+	}
+
+	.met-single .post-hero--media .post-facts {
+		align-self: start;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.met-single .post-hero--media .post-hero__media {
+		justify-content: flex-end;
+		align-self: center;
+	}
+}
+
+@media (max-width: 600px) {
+	.met-single .post-facts {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0;
+	}
+
+	.met-single .post-facts__row {
+		display: grid;
+		grid-template-columns: 96px minmax(0, 1fr);
+		gap: var(--space-4);
+		padding: 12px 0;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+	}
+
+	.met-single .post-facts__row:last-child {
+		border-bottom: 0;
+	}
+
+	.met-single .post-facts dt {
+		margin: 3px 0 0;
+	}
+}
+
+/* Byline ------------------------------------------------------------------- */
+
+.met-single .post-byline {
+	background: var(--paper);
+	border-bottom: 1px solid var(--hairline);
+}
+
+.met-single .post-byline__inner {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-4) var(--space-6);
+	max-width: calc(var(--reading) + 2 * var(--gutter, 24px));
+	padding-top: var(--space-5);
+	padding-bottom: var(--space-5);
+}
+
+.met-single .post-byline__by,
+.met-single .post-byline__date {
+	margin: 0;
+}
+
+.met-single .post-byline__by {
+	font-size: var(--text-md);
+	font-weight: 600;
+	color: var(--ink);
+}
+
+.met-single .post-byline__author {
+	color: var(--ink);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	text-decoration-thickness: 1px;
+}
+
+.met-single .post-byline__author:hover {
+	color: var(--gold-text);
+}
+
+.met-single .post-byline__date {
+	margin-top: 4px;
+	font-size: var(--text-sm);
+	color: var(--ink-soft);
+}
+
+/* Share button ------------------------------------------------------------- */
+
+.met-single .post-byline__share {
+	position: relative;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.met-single .post-sharebtn {
+	display: none;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+	padding: 0 20px;
+	border: 1.5px solid var(--petrol);
+	border-radius: 999px;
+	background: transparent;
+	color: var(--petrol);
+	font: inherit;
+	font-size: var(--text-sm);
+	font-weight: 600;
+	cursor: pointer;
+	transition: background-color 0.3s var(--ease), color 0.3s var(--ease);
+}
+
+.met-single .post-sharebtn svg {
+	width: 16px;
+	height: 16px;
+}
+
+.met-single .post-sharebtn:hover,
+.met-single .post-sharebtn[aria-expanded="true"] {
+	background: var(--petrol);
+	color: #fff;
+}
+
+.met-single .post-sharebtn:focus-visible,
+.met-single .post-sharemenu a:focus-visible,
+.met-single .post-sharemenu__copy:focus-visible {
+	outline: 3px solid var(--gold-text);
+	outline-offset: 2px;
+}
+
+.met-single .post-sharemenu {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.met-single .post-sharemenu a,
+.met-single .post-sharemenu__copy {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 44px;
+	min-height: 44px;
+	border: 1px solid var(--hairline-strong);
+	border-radius: 999px;
+	background: #fff;
+	color: var(--ink);
+	font: inherit;
+	font-size: var(--text-sm);
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.met-single .post-sharemenu__copy {
+	padding: 0 16px;
+}
+
+.met-single .post-sharemenu a svg {
+	width: 18px;
+	height: 18px;
+}
+
+.met-single .post-sharemenu a:hover,
+.met-single .post-sharemenu__copy:hover {
+	border-color: var(--gold-text);
+	color: var(--gold-text);
+}
+
+/* With script, the button opens a small menu under it. */
+.met-single .post-byline__share.is-js .post-sharebtn {
+	display: inline-flex;
+}
+
+.met-single .post-byline__share.is-js .post-sharemenu {
+	position: absolute;
+	top: calc(100% + 8px);
+	right: 0;
+	z-index: 5;
+	flex-wrap: nowrap;
+	padding: 8px;
+	border: 1px solid var(--hairline-strong);
+	border-radius: 14px;
+	background: #fff;
+	box-shadow: 0 12px 32px rgba(15, 20, 25, 0.16);
+	visibility: hidden;
+	opacity: 0;
+	transform: translateY(-4px);
+	transition: opacity 0.2s var(--ease), transform 0.2s var(--ease), visibility 0s linear 0.2s;
+}
+
+.met-single .post-byline__share.is-js .post-sharemenu.is-open {
+	visibility: visible;
+	opacity: 1;
+	transform: none;
+	transition-delay: 0s;
+}
+
+@media (max-width: 600px) {
+	.met-single .post-byline__share.is-js .post-sharemenu {
+		flex-wrap: wrap;
+		width: max-content;
+		max-width: calc(100vw - 40px);
+	}
+}
+
+/* Lead paragraph ----------------------------------------------------------- */
+
+.met-single .post-body__inner > p:first-of-type {
+	font-size: var(--text-lg);
+	line-height: 1.7;
+}
+
+/* Only the first paragraph of the article, not one that follows a heading. */
+.met-single .post-body__inner > :is(h1, h2, h3, h4, h5, h6) ~ p:first-of-type {
+	font-size: var(--text-md);
+	line-height: 1.85;
+}
+
+.met-single .post-body--end {
+	padding-top: 0;
+}
+
+/* Event photos -------------------------------------------------------------- */
+
+.met-single .met-evphotos {
+	background: #fff;
+	padding: clamp(40px, 6vw, 72px) 0;
+	margin-bottom: clamp(32px, 5vw, 56px);
+}
+
+.met-single .met-evphotos__title {
+	margin: 0 0 var(--space-6);
+	font-size: var(--text-2xl);
+	font-weight: 700;
+	letter-spacing: -0.02em;
+}
+
+/* Phone: 2 columns, the first photo full width from 3 photos. */
+.met-evphotos .met-photos {
+	--cols: 2;
+	--g: 8px;
+}
+
+.met-evphotos .met-photos--n1 {
+	--cols: 1;
+}
+
+@media (min-width: 600px) and (max-width: 999px) {
+	.met-evphotos .met-photos {
+		--cols: 3;
+		--g: 12px;
+	}
+
+	.met-evphotos .met-photos--n1 {
+		--cols: 1;
+		max-width: 720px;
+		margin: 0 auto;
+	}
+
+	.met-evphotos .met-photos--n2,
+	.met-evphotos .met-photos--n4 {
+		--cols: 2;
+	}
+
+	.met-evphotos .met-photos .met-photos__item:first-child,
+	.met-evphotos .met-photos .is-m2 {
+		grid-column: auto;
+		grid-row: auto;
+	}
+
+	.met-evphotos .met-photos.has-lead-d .met-photos__item:first-child {
+		grid-column: span 2;
+		grid-row: span 2;
+	}
+}
+
+@media (min-width: 1000px) {
+	.met-evphotos .met-photos {
+		--cols: 4;
+		--g: 12px;
+	}
+
+	.met-evphotos .met-photos--n1 {
+		--cols: 1;
+		max-width: 720px;
+		margin: 0 auto;
+	}
+
+	.met-evphotos .met-photos--n2 {
+		--cols: 2;
+	}
+
+	.met-evphotos .met-photos--n3,
+	.met-evphotos .met-photos--n6 {
+		--cols: 3;
+	}
+
+	.met-evphotos .met-photos .met-photos__item:first-child,
+	.met-evphotos .met-photos .is-m2 {
+		grid-column: auto;
+		grid-row: auto;
+	}
+
+	.met-evphotos .met-photos.has-lead-d .met-photos__item:first-child {
+		grid-column: span 2;
+		grid-row: span 2;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.met-single .post-sharebtn,
+	.met-single .post-byline__share.is-js .post-sharemenu {
+		transition: none;
+	}
+}

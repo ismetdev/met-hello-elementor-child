@@ -1420,3 +1420,22 @@ album pages are rebuilt without changing `grid`, `list` or `album` output.
   only when the page prints the layout or is an album page.
 - **Motion.** The curve and the rise keyframe come from the live leadership motion
   file (Management 142, Board 138), which stays on live and is not in the theme.
+
+## D52: event post layout, one featured image, album photos on the site <a id="d52"></a>
+
+**Date:** 2026-12-24. **Replaces the "no uploads" rule of [D46](#d46).**
+
+**Decision.**
+
+1. **Photos may live on this site again.** An album holds up to 20 WebP photos. The owner replaced D46 on this point. Old albums keep what they hold (up to 113), and opening or saving one never cuts its list. Over 20 only blocks adding.
+2. **Photos added with the "Album photos" box are converted**: rotation fixed, WebP, longest side 2048px, quality 80, no large original. The step runs only for an upload that carries the box's own nonce. Every other upload is untouched. If conversion fails the upload is kept and the tile says so. HEIC is refused with a message to use JPG, because the live server cannot read it.
+3. **Facebook button is a choice.** `_met_album_fb_show` is `1` or `0`. When it was never saved, a post with a link keeps its button (post 1581). The link field shows only when the box is ticked.
+4. **Post layout.** `single.php` shows one featured image, in the hero, with the event facts. An event is a post in Events or with `metcpt_is_event` = 1. Facts show only when filled in. The Past or Upcoming label and "Event report by" need a valid `event_date`. The MetCPT summary box is removed from `the_content` on this layout (no MetCPT edit).
+5. **Repeats of the featured image and title are dropped at render time**, never in saved content. Block posts use `render_block`: `core/post-featured-image`, `core/post-title`, and a `core/image` with the same attachment ID or the same upload path (year, month, file, without size suffix and `-scaled`). A file with the same name in another folder is a different file and stays. An image inside a gallery stays, so a post can show the featured image twice (post 5995, by the owner's rule). A figure with a caption stays. Classic posts use an HTML match with the same rules.
+6. **"Updated" date.** `_met_content_updated`, set only when a signed in person changes the title, content or event details of a post that was already published, from the editor form, the block editor's REST save or Quick Edit, on a later day than the publish day. Autosave, WP-CLI, cron, XML-RPC, application passwords, bulk edit and scripts never count. `post_modified` is not used. Nothing is backfilled.
+7. **Events in the Gallery** (not old Elementor albums) use the post layout with an "Event photos" section: 9 photos first, the first at 2x2, then "Show all N photos". Columns: 4 from 1000px, 3 from 600px, 2 below. The viewer is the album page's.
+
+**Why.** Staff have to upload event photos to Facebook and then paste a link. The owner wants the photos on the site, in the same page as the report, at a size that cannot fill the disk. The post page repeated the image and the title on many posts, and showed a small image where a sharp one existed.
+
+**How to apply.** `inc/post-layout.php`, `inc/image-dedupe.php`, `inc/album-upload.php`, `inc/albums.php`, `template-parts/event-photos.php`, `assets/css/single-event.css`. `sizes` is set on the hero image only. `$content_width` is not changed.
+

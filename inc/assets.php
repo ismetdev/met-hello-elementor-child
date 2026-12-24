@@ -58,6 +58,34 @@ function met_hello_child_enqueue_styles() {
 add_action( 'wp_enqueue_scripts', 'met_hello_child_enqueue_styles', 20 );
 
 /**
+ * Enqueue the single post layout on native posts, except album pages, which have
+ * their own template. Loads after theme.css.
+ */
+function met_hello_child_enqueue_single_layout() {
+	if ( ! is_singular( 'post' ) || ! met_hello_child_is_styled_view() || met_hello_child_is_album_view() ) {
+		return;
+	}
+
+	wp_enqueue_style(
+		'met-hello-child-single',
+		MET_HELLO_CHILD_URI . 'assets/css/single-event.css',
+		array( 'met-hello-child' ),
+		MET_HELLO_CHILD_VERSION
+	);
+	wp_enqueue_script(
+		'met-hello-child-single',
+		MET_HELLO_CHILD_URI . 'assets/js/single.js',
+		array(),
+		MET_HELLO_CHILD_VERSION,
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+}
+add_action( 'wp_enqueue_scripts', 'met_hello_child_enqueue_single_layout', 25 );
+
+/**
  * Enqueue the sitewide design tokens and the Elementor base layer.
  *
  * No gate: this is the one stylesheet pair every page of the site loads,

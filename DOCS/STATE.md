@@ -3,14 +3,14 @@
 Where the project stands today. Update when the shipped version, the open work, or
 the environment changes.
 
-Last updated: 2026-12-23
+Last updated: 2026-12-24
 
 ## At a glance
 
 | | |
 |---|---|
-| Shipped version | **1.12.5**, tag `v1.12.5` (latest). 1.12.4 (2026-11-21) added the site settings for addresses, category slugs and company slugs. 1.12.5 (2026-11-24) fixed the tender and career back links and a repeated career excerpt. 1.12.3 changed the company name strings. Builds on **1.12.0** (2026-08-12), the homepage rebuild. The never-tagged 1.8.0 to 1.10.0 work was folded into 1.11.0 |
-| Local version | **1.13.0**, built and tested on local, committed, NOT tagged or released. Live runs 1.12.6 plus the 21 Dec edits (now in the repo as 1.12.7). See the PROJECT_LOG entry for 2026-12-23 |
+| Shipped version | **1.13.0**, tag `v1.13.0` (latest, 2026-12-23): gallery page redesign and album page. Before it, 1.12.5 (2026-11-24) fixed the tender and career back links. 1.12.0 (2026-08-12) was the homepage rebuild |
+| Local version | **1.14.0**, built and tested on local, committed, NOT tagged or released: event post layout, one featured image, "Updated" date, Album photos box with WebP upload. See PROJECT_LOG 2026-12-24 and [D52](DECISIONS.md#d52) |
 | Staging status | **v2.iiumholdings.com.my runs 1.12.3**, with Hello Elementor 3.5.2 and MetCPT 1.7.0. Header chrome on, footer toggle off (footer from Header Footer Elementor), homepage is an Elementor page as the front page. Presented to the Group MD/CEO on 2026-08-11 |
 | In progress | Nothing. The main site install is done by Web Engineer Main |
 | Main site | Live since November 2026 on this theme (1.12.6 plus the 21 Dec edits), Hello Elementor 3.5.2, MetCPT 1.8.0, WordPress 7.1.5, PHP 8.5.14. Gallery is Page 168 at `/gallery/` |
