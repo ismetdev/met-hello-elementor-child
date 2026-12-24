@@ -13,7 +13,7 @@ Last updated: 2026-12-24
 | Local version | **1.15.0**, built and tested on local, committed, NOT tagged or released: album uploads stay WebP under client-side media processing, "Related stories", captions of repeated images kept. See PROJECT_LOG 2026-12-24 and [D53](DECISIONS.md#d53). 1.14.0 is released (tag `v1.14.0`) |
 | Staging status | **v2.iiumholdings.com.my runs 1.12.3**, with Hello Elementor 3.5.2 and MetCPT 1.7.0. Header chrome on, footer toggle off (footer from Header Footer Elementor), homepage is an Elementor page as the front page. Presented to the Group MD/CEO on 2026-08-11 |
 | In progress | Nothing. The main site install is done by Web Engineer Main |
-| Main site | Live since November 2026 on this theme (1.12.6 plus the 21 Dec edits), Hello Elementor 3.5.2, MetCPT 1.8.0, WordPress 7.1.5, PHP 8.5.14. Gallery is Page 168 at `/gallery/` |
+| Main site | Live since November 2026 on this theme (1.12.6 plus the 21 Dec edits), Hello Elementor 3.5.2, MetCPT 1.8.0, WordPress 7.2, PHP 8.5.14. Gallery is Page 168 at `/gallery/` |
 | Repository | https://github.com/ismetdev/met-hello-elementor-child (public) |
 | Branch | `main` |
 | Tags | `v1.4.0`, `v1.4.1`, `v1.4.2`, `v1.5.0`, `v1.6.0`, `v1.7.0`, `v1.7.1`, `v1.7.2`, `v1.11.0`, `v1.11.1`, `v1.12.0`, `v1.12.1`, `v1.12.2`, `v1.12.3`, `v1.12.4`, `v1.12.5` (1.8.0 to 1.10.0 folded into 1.11.0, never tagged separately) |

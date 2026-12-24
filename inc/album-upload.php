@@ -8,7 +8,7 @@
  * photo, the upload is kept and the box shows a message. HEIC is refused with a
  * clear message, because the live server cannot read it.
  *
- * Client-side media processing (WordPress 7.1 and later) would make JPEG sub-sizes in
+ * Client-side media processing (the editor since WordPress 7.1, the media window in 7.2) would make JPEG sub-sizes in
  * the browser. album-admin.js keeps the box's window on the classic upload, and
  * met_hello_child_album_ensure_webp() repairs any photo that still ends with JPEG
  * files, at the last step of the upload. See D53.

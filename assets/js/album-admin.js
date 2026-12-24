@@ -139,7 +139,7 @@
 		} catch (e) {}
 	}
 
-	// Client-side media processing (WordPress 7.1+, and 7.2 for the media window):
+	// Client-side media processing (the editor since WordPress 7.1, the media window in 7.2):
 	// the browser makes the sub-sizes as JPEG. For this window only, hand the files
 	// back to the server, which makes WebP. The original function is put back when
 	// the window closes, so every other upload keeps the new way.

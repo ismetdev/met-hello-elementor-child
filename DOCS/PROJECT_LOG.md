@@ -25,10 +25,10 @@ transcripts, moved to the archive with those entries.
 Commits stay local. No push, tag, release or deploy until the owner approves. [D53](DECISIONS.md#d53).
 
 - **Album upload fix.** On live, client-side media processing turned box photos into a scaled JPEG with JPEG sub-sizes. The box window now sends files to the server while it is open (`assets/js/album-admin.js`), and a finalize-time repair (`inc/album-upload.php`) makes the WebP the attached file again, deletes the JPEG copies and makes the sub-sizes as WebP. A photo that cannot be repaired is flagged in the box. Normal uploads are unchanged.
-- **Found while testing.** On a plain WordPress 7.1.5 the media window uploads the classic way and was already right. The live symptoms match the 7.2 media-window pipeline (`media-frame-upload.js`), which on live probably comes from the Gutenberg plugin. Both paths are covered.
+- **Cause confirmed.** Live runs WordPress 7.2 without the Gutenberg plugin. The 7.2 media window sends uploads through the browser pipeline (`media-frame-upload.js`), which made the JPEG files. WordPress 7.1.5 uses the classic path in that window and was already right. Both paths are covered.
 - **Related stories** (`inc/related-stories.php`, `template-parts/related-stories.php`): 3 cards, word overlap score, stored in `_met_related`, rebuilt in the background. Full build of 687 posts: about 2 to 5 seconds, 66 MB peak. The plugin block is taken off once the first build has run.
 - **Caption kept.** A repeated featured image with a caption is removed, the caption text goes under the hero image.
-- **Test sites.** WordPress 7.2 local (`v2`) for the upload tests, with the test user and mu-plugin removed after. A throwaway WordPress 7.1.5 site in the session scratch folder for the 687-post build and the plugin tests.
+- **Test sites.** WordPress 7.2 local (`v2`) for the upload tests, with the test user and mu-plugin removed after. A throwaway WordPress 7.1.5 site (older than live) in the session scratch folder for the 687-post build and the plugin tests.
 - **Not done:** nothing pushed, tagged, released or changed on live. Live steps: install, run `met_hello_child_related_build_all()` once, then turn the plugin off.
 
 ---
