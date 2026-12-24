@@ -20,16 +20,26 @@ transcripts, moved to the archive with those entries.
 
 ---
 
-## 2026-12-24: v1.15.0 album upload fix, Related stories, caption kept (built, tested, NOT released)
+## 2026-12-24: v1.15.1 Post editor canvas back to the WordPress default (branch, NOT released)
 
-Commits stay local. No push, tag, release or deploy until the owner approves. [D53](DECISIONS.md#d53).
+Branch `fix/editor-canvas-1.15.1`. No tag or release until the owner approves. [D54](DECISIONS.md#d54).
+
+- **Cause.** The editor iframe loaded `theme.json` `styles` and `layout`, and the parent's `editor-styles.css`. So a Post looked like the front end.
+- **Change.** `inc/editor.php`: for Posts only, drop those styles from the editor settings, and load core's classic layout stylesheet for the standard column. Version 1.15.1, readme changelog added.
+- **Checked.** Post canvas white, system font, 840px. Page canvas unchanged (cream, 880px). Front end HTML unchanged. No console errors. Album photos box present. 1.15.0 is released (tag `v1.15.0`).
+
+---
+
+## 2026-12-24: v1.15.0 album upload fix, Related stories, caption kept (released as v1.15.0)
+
+Released 2026-12-24, tag `v1.15.0`. [D53](DECISIONS.md#d53).
 
 - **Album upload fix.** On live, client-side media processing turned box photos into a scaled JPEG with JPEG sub-sizes. The box window now sends files to the server while it is open (`assets/js/album-admin.js`), and a finalize-time repair (`inc/album-upload.php`) makes the WebP the attached file again, deletes the JPEG copies and makes the sub-sizes as WebP. A photo that cannot be repaired is flagged in the box. Normal uploads are unchanged.
 - **Cause confirmed.** Live runs WordPress 7.2 without the Gutenberg plugin. The 7.2 media window sends uploads through the browser pipeline (`media-frame-upload.js`), which made the JPEG files. WordPress 7.1.5 uses the classic path in that window and was already right. Both paths are covered.
 - **Related stories** (`inc/related-stories.php`, `template-parts/related-stories.php`): 3 cards, word overlap score, stored in `_met_related`, rebuilt in the background. Full build of 687 posts: about 2 to 5 seconds, 66 MB peak. The plugin block is taken off once the first build has run.
 - **Caption kept.** A repeated featured image with a caption is removed, the caption text goes under the hero image.
 - **Test sites.** WordPress 7.2 local (`v2`) for the upload tests, with the test user and mu-plugin removed after. A throwaway WordPress 7.1.5 site (older than live) in the session scratch folder for the 687-post build and the plugin tests.
-- **Not done:** nothing pushed, tagged, released or changed on live. Live steps: install, run `met_hello_child_related_build_all()` once, then turn the plugin off.
+- **Live steps after install:** install, run `met_hello_child_related_build_all()` once, then turn the plugin off.
 
 ---
 

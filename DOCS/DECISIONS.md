@@ -1457,3 +1457,28 @@ album pages are rebuilt without changing `grid`, `list` or `album` output.
 6. **Repeated image with a caption.** The image is removed and the caption text is kept (`met_hello_child_dedupe_captions()`), shown under the hero image. This replaces the 1.14.0 rule "a figure with a caption stays". The article is now rendered before the hero, so the captions are known.
 
 **How to apply.** `inc/album-upload.php`, `assets/js/album-admin.js`, `inc/related-stories.php`, `template-parts/related-stories.php`, `inc/image-dedupe.php`, `single.php`, `assets/css/single-event.css`.
+
+## D54: the Post editor canvas is the WordPress default, set in the editor only <a id="d54"></a>
+
+**Date:** 2026-12-24. **Version:** 1.15.1.
+
+**Problem.** Opening a Post in wp-admin showed the front end look in the writing area: cream background, serif headings, teal links, 880px column. The owner wanted the standard canvas.
+
+**Source, confirmed in the browser.** The block editor copies the theme's global styles into the editor iframe. Here that is the `styles` block of `theme.json` (background `surface`, text colour, Geist body font, Instrument Serif headings, link colours) plus its `settings.layout` (`contentSize` 880px, `wideSize` 1280px). The parent's `assets/css/editor-styles.css` (system font stack, `blockquote` italic, paragraph margin) is added by `add_editor_style()` in Hello Elementor. Measured on a Post before the change: body `rgb(247,243,236)`, h2 Instrument Serif 22.5px weight 400, links `rgb(14,59,64)`, blocks 880px wide.
+
+**Decision.** `inc/editor.php`, editor only, Posts only (`$context->post->post_type === 'post'`):
+
+1. Filter `block_editor_settings_all` drops the settings `styles` entries whose `__unstableType` is `theme`. That is the global theme.json CSS and the `add_editor_style()` files. The colour and font size presets and their CSS variables are kept, so existing blocks and the sidebar pickers still work.
+2. The same filter removes `contentSize` and `wideSize` from `__experimentalFeatures.layout`.
+3. On `enqueue_block_assets`, in the Post block editor only, core's own `wp-editor-classic-layout-styles` is enqueued. Core adds it only for themes without `theme.json`. It gives the standard centred 840px column and 8px padding. Without it the blocks were full width and flush left.
+
+**Result.** Post canvas: white, `rgb(0,0,0)` text, system font 18px, h2 27px bold, default blue links, blocks 840px. Checked on a new Post, an existing Post and a Post with real content: no console errors, Album photos box and the other meta boxes present.
+
+**Why not the other ways.**
+- Editing `theme.json` would change the front end, which must stay pixel identical.
+- `remove_editor_style()` does not exist, and removing the parent's `add_editor_style()` call is not possible from a child theme. Filtering the settings is the one place both sources meet.
+- `supportsLayout => false` was tried and was not needed.
+
+**Not changed.** Front end (the HTML of a single post, the post archive, search, gallery and home is the same with and without `inc/editor.php`, apart from the LiteSpeed time comment), Pages, other post types, the Elementor editor (it does not use the block editor settings), sidebar, toolbar, meta boxes, user preferences, plugins, block settings.
+
+**How to apply.** `inc/editor.php`. To give Posts the front end look again, delete the `require_once` line in `functions.php`.

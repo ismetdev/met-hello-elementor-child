@@ -25,7 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Theme version. Bump this together with the header in style.css. Used for asset
  * cache-busting, and read by the update checker.
  */
-define( 'MET_HELLO_CHILD_VERSION', '1.15.0' );
+define( 'MET_HELLO_CHILD_VERSION', '1.15.1' );
 
 /**
  * Absolute path to the theme directory, with a trailing slash.
@@ -58,6 +58,7 @@ require_once MET_HELLO_CHILD_DIR . 'inc/album-upload.php';
 require_once MET_HELLO_CHILD_DIR . 'inc/post-layout.php';
 require_once MET_HELLO_CHILD_DIR . 'inc/image-dedupe.php';
 require_once MET_HELLO_CHILD_DIR . 'inc/related-stories.php';
+require_once MET_HELLO_CHILD_DIR . 'inc/editor.php';
 require_once MET_HELLO_CHILD_DIR . 'inc/gallery.php';
 require_once MET_HELLO_CHILD_DIR . 'inc/assets.php';
 require_once MET_HELLO_CHILD_DIR . 'inc/template-tags.php';

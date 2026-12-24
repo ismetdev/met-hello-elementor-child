@@ -9,8 +9,8 @@ Last updated: 2026-12-24
 
 | | |
 |---|---|
-| Shipped version | **1.13.0**, tag `v1.13.0` (latest, 2026-12-23): gallery page redesign and album page. Before it, 1.12.5 (2026-11-24) fixed the tender and career back links. 1.12.0 (2026-08-12) was the homepage rebuild |
-| Local version | **1.15.0**, built and tested on local, committed, NOT tagged or released: album uploads stay WebP under client-side media processing, "Related stories", captions of repeated images kept. See PROJECT_LOG 2026-12-24 and [D53](DECISIONS.md#d53). 1.14.0 is released (tag `v1.14.0`) |
+| Shipped version | **1.15.0**, tag `v1.15.0` (latest, 2026-12-24): album uploads stay WebP, Related stories, captions kept. Before it, 1.14.0 (event post layout) and 1.13.0 (gallery page and album page) |
+| Local version | **1.15.1** on branch `fix/editor-canvas-1.15.1`, NOT merged, tagged or released: the Post editor canvas is the WordPress default. See [D54](DECISIONS.md#d54) |
 | Staging status | **v2.iiumholdings.com.my runs 1.12.3**, with Hello Elementor 3.5.2 and MetCPT 1.7.0. Header chrome on, footer toggle off (footer from Header Footer Elementor), homepage is an Elementor page as the front page. Presented to the Group MD/CEO on 2026-08-11 |
 | In progress | Nothing. The main site install is done by Web Engineer Main |
 | Main site | Live since November 2026 on this theme (1.12.6 plus the 21 Dec edits), Hello Elementor 3.5.2, MetCPT 1.8.0, WordPress 7.2, PHP 8.5.14. Gallery is Page 168 at `/gallery/` |

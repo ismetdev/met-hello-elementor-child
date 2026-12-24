@@ -80,6 +80,13 @@ Maintenance during WordPress updates (drop-in):
 
 == Changelog ==
 
+= 1.15.1 =
+* Fix: the writing area of the Post editor in wp-admin looks like standard
+  WordPress again: white background, default fonts, headings and link colours, and
+  the standard centred column. It no longer takes the cream background, serif
+  headings and 880px width meant for the front end. Posts only. The front end,
+  Pages, the sidebar, meta boxes and the Elementor editor are unchanged.
+
 = 1.15.0 =
 * Fix: photos added with the "Album photos" box are WebP again when WordPress uses
   client-side media processing. While the box window is open, the upload goes to
