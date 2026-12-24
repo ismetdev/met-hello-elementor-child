@@ -61,23 +61,24 @@ body.elementor-template-canvas {
    2. a top level container keeps its full width background, and its content starts
       where the header's container does: the container width plus the gutter.
    .site-main limits this to the Page body. The footer is also Elementor content.
-   Page 156 is left out on purpose: on this site it is the Home page. */
-body:is(.page-id-921, .page-id-7825, .page-id-148, .page-id-150, .page-id-152, .page-id-154, .page-id-160, .page-id-162, .page-id-164) .site-main > [data-elementor-type="wp-page"] {
+   Page 156 is Daya Bersih Sdn Bhd on the live site. On a local copy it can be the
+   front page, so a change there is expected. */
+body:is(.page-id-921, .page-id-7825, .page-id-148, .page-id-150, .page-id-152, .page-id-154, .page-id-156, .page-id-160, .page-id-162, .page-id-164) .site-main > [data-elementor-type="wp-page"] {
 	--container-default-padding-left: 0px;
 	--container-default-padding-right: 0px;
 }
 
-body:is(.page-id-921, .page-id-7825, .page-id-148, .page-id-150, .page-id-152, .page-id-154, .page-id-160, .page-id-162, .page-id-164) .site-main > [data-elementor-type="wp-page"] > .e-con.e-con-full {
+body:is(.page-id-921, .page-id-7825, .page-id-148, .page-id-150, .page-id-152, .page-id-154, .page-id-156, .page-id-160, .page-id-162, .page-id-164) .site-main > [data-elementor-type="wp-page"] > .e-con.e-con-full {
 	padding-left: max(var(--gutter, 20px), calc((100% - var(--container, 1280px)) / 2 + var(--gutter, 20px)));
 	padding-right: max(var(--gutter, 20px), calc((100% - var(--container, 1280px)) / 2 + var(--gutter, 20px)));
 }
 
-body:is(.page-id-921, .page-id-7825, .page-id-148, .page-id-150, .page-id-152, .page-id-154, .page-id-160, .page-id-162, .page-id-164) .site-main > [data-elementor-type="wp-page"] > .e-con.e-con-boxed {
+body:is(.page-id-921, .page-id-7825, .page-id-148, .page-id-150, .page-id-152, .page-id-154, .page-id-156, .page-id-160, .page-id-162, .page-id-164) .site-main > [data-elementor-type="wp-page"] > .e-con.e-con-boxed {
 	padding-left: 0;
 	padding-right: 0;
 }
 
-body:is(.page-id-921, .page-id-7825, .page-id-148, .page-id-150, .page-id-152, .page-id-154, .page-id-160, .page-id-162, .page-id-164) .site-main > [data-elementor-type="wp-page"] > .e-con.e-con-boxed > .e-con-inner {
+body:is(.page-id-921, .page-id-7825, .page-id-148, .page-id-150, .page-id-152, .page-id-154, .page-id-156, .page-id-160, .page-id-162, .page-id-164) .site-main > [data-elementor-type="wp-page"] > .e-con.e-con-boxed > .e-con-inner {
 	width: 100%;
 	max-width: var(--container, 1280px);
 	margin-left: auto;

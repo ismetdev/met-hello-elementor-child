@@ -25,7 +25,7 @@ transcripts, moved to the archive with those entries.
 Branch `fix/hero-align-1.16.1`. No merge or release until the owner approves. [D56](DECISIONS.md#d56).
 
 - **Part A.** The standard hero box is the container, so titles start on the logo's left edge on every Page Hero page, search, category, author and 404.
-- **Part B.** Company Pages: text, cards and buttons start on the logo edge, left and right. Page IDs in `elementor-base.css`. 156 left out (Home locally).
+- **Part B.** Company Pages: text, cards and buttons start on the logo edge, left and right. Page IDs in `elementor-base.css`, 156 included (Daya Bersih on live, front page only on the old local copy).
 - **Not tested here.** Live IDs 921, 7825, 150 do not exist in the local copy, so the rules were tested on look-alike local pages. No Annual Report page exists locally.
 
 ---
