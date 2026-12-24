@@ -20,9 +20,19 @@ transcripts, moved to the archive with those entries.
 
 ---
 
-## 2026-12-24: v1.16.0 Sitemap page, Page Hero font (branch, NOT released)
+## 2026-12-24: v1.16.1 title and company page alignment (branch, NOT released)
 
-Branch `feat/sitemap-1.16.0`, from main at 1.15.1. No merge, tag or release until the owner approves. [D55](DECISIONS.md#d55).
+Branch `fix/hero-align-1.16.1`. No merge or release until the owner approves. [D56](DECISIONS.md#d56).
+
+- **Part A.** The standard hero box is the container, so titles start on the logo's left edge on every Page Hero page, search, category, author and 404.
+- **Part B.** Company Pages: text, cards and buttons start on the logo edge, left and right. Page IDs in `elementor-base.css`. 156 left out (Home locally).
+- **Not tested here.** Live IDs 921, 7825, 150 do not exist in the local copy, so the rules were tested on look-alike local pages. No Annual Report page exists locally.
+
+---
+
+## 2026-12-24: v1.16.0 Sitemap page, Page Hero font (released as v1.16.0)
+
+Branch `feat/sitemap-1.16.0`, merged, tag `v1.16.0`. [D55](DECISIONS.md#d55).
 
 - **Sitemap.** `[met_sitemap]`, menu location "Sitemap page", `assets/css/sitemap.css`. Checked at 1440, 1280, 1024, 820, 600 and 390px: hero text, content and logo share one left edge, no horizontal scroll, every link 44px high or more. Draft and private pages and empty sections stay out. No menu and an empty menu give the search only. Search opens the normal results page.
 - **Page Hero font.** The one-line fix works: hero text is Geist on every Page Hero page. It also moves the hero text box, because the hero widths use `ch`. Local numbers at 1440px, before to after: Tenders, Contact, Board of Directors, Media inner box 638px at x=401 to 785px at x=328, text starts at 368 instead of 441. News and Announcements title wraps to one line instead of two, hero 374px to 311px high. At 390px the hero grows or shrinks by 1px (eyebrow line height). The owner accepted this shift. The side padding keeps `clamp(20px, 4vw, 40px)`, also accepted.

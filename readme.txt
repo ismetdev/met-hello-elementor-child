@@ -80,6 +80,14 @@ Maintenance during WordPress updates (drop-in):
 
 == Changelog ==
 
+= 1.16.1 =
+* Fix: page titles and the text under them now start on the same left edge as the
+  header logo, at every width. The standard hero used a narrow centred box.
+  Applies to Pages with a Page Hero, the search, category, author and 404 views.
+* Fix: on the company Pages (Business, RISE2030 and the others set in
+  elementor-base.css), the whole page body lines up with the logo, left and right.
+  Section backgrounds still run full width. Other Pages are not touched.
+
 = 1.16.0 =
 * New: Sitemap page. The [met_sitemap] shortcode prints a search box and a list of
   links read from the menu in the new "Sitemap page" menu location. A top level

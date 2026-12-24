@@ -71,7 +71,11 @@ body.met-hello-child-fullwidth .site-main.met-view {
 /* --- Shared compact hero band -------------------------------------------- */
 .met-view .met-hero{background:var(--petrol);color:#fff;position:relative;overflow:hidden;padding:clamp(40px,6vw,72px) 0;}
 .met-view .met-hero::before{content:"";position:absolute;inset:0;background:var(--pattern-light) center/60px 104px;pointer-events:none;}
-.met-view .met-hero__inner{position:relative;max-width:74ch;}
+/* The inner box is the container, so the title starts on the header logo's left edge.
+   The reading width (74ch) limits its children instead. :where() keeps that at zero
+   specificity, so .met-hero__desc (60ch) and any width set elsewhere still win. */
+.met-view .met-hero__inner{position:relative;max-width:var(--container);}
+:where(.met-view .met-hero__inner > *){max-width:74ch;}
 .met-view .met-hero__eyebrow{margin-bottom:var(--space-4);}
 .met-view .met-hero__title{font-size:var(--text-3xl);line-height:1.1;letter-spacing:-0.03em;font-weight:700;color:#fff;word-wrap:break-word;overflow-wrap:break-word;}
 .met-view .met-hero__desc{margin-top:var(--space-4);font-size:var(--text-base);line-height:1.6;color:rgba(255,255,255,0.78);max-width:60ch;}

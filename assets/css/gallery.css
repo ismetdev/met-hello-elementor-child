@@ -586,11 +586,8 @@
 	animation: met-fade 0.3s var(--met-ease) backwards;
 }
 
-/* Gallery page only: the hero text starts on the grid's left edge, and rises in. */
-body.met-gallery-page .met-view .met-hero__inner {
-	max-width: var(--container, 1280px);
-}
-
+/* Gallery page only: the hero text rises in. The hero box is the container on every
+   page now (theme.css), so no width rule is needed here. */
 body.met-gallery-page .met-hero,
 body.met-gallery-page .met-hero .eyebrow,
 body.met-gallery-page .met-hero__title,

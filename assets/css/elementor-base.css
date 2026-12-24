@@ -52,6 +52,41 @@ body.elementor-template-canvas {
 	max-width: var( --container, 1200px );
 }
 
+/* --- Company pages: text on the header logo's left edge (D56) ---------------
+   Nested Elementor containers each add 10px of side padding, and the boxed ones
+   centre a 1280px box with no gutter, so text sat 30px left of the logo at 1440px
+   and 6 to 18px right of it on a phone. On these Pages only:
+   1. the default 10px side padding of every container is 0 (padding a container
+      sets itself, such as a card's 30px, is not touched);
+   2. a top level container keeps its full width background, and its content starts
+      where the header's container does: the container width plus the gutter.
+   .site-main limits this to the Page body. The footer is also Elementor content.
+   Page 156 is left out on purpose: on this site it is the Home page. */
+body:is(.page-id-921, .page-id-7825, .page-id-148, .page-id-150, .page-id-152, .page-id-154, .page-id-160, .page-id-162, .page-id-164) .site-main > [data-elementor-type="wp-page"] {
+	--container-default-padding-left: 0px;
+	--container-default-padding-right: 0px;
+}
+
+body:is(.page-id-921, .page-id-7825, .page-id-148, .page-id-150, .page-id-152, .page-id-154, .page-id-160, .page-id-162, .page-id-164) .site-main > [data-elementor-type="wp-page"] > .e-con.e-con-full {
+	padding-left: max(var(--gutter, 20px), calc((100% - var(--container, 1280px)) / 2 + var(--gutter, 20px)));
+	padding-right: max(var(--gutter, 20px), calc((100% - var(--container, 1280px)) / 2 + var(--gutter, 20px)));
+}
+
+body:is(.page-id-921, .page-id-7825, .page-id-148, .page-id-150, .page-id-152, .page-id-154, .page-id-160, .page-id-162, .page-id-164) .site-main > [data-elementor-type="wp-page"] > .e-con.e-con-boxed {
+	padding-left: 0;
+	padding-right: 0;
+}
+
+body:is(.page-id-921, .page-id-7825, .page-id-148, .page-id-150, .page-id-152, .page-id-154, .page-id-160, .page-id-162, .page-id-164) .site-main > [data-elementor-type="wp-page"] > .e-con.e-con-boxed > .e-con-inner {
+	width: 100%;
+	max-width: var(--container, 1280px);
+	margin-left: auto;
+	margin-right: auto;
+	padding-left: var(--gutter, 20px);
+	padding-right: var(--gutter, 20px);
+	box-sizing: border-box;
+}
+
 /* --- Links and buttons: a visible focus state ------------------------------
    Not something Elementor's Kit bakes per widget, so this reaches every
    page. Elementor's own reset removes the browser default outline on

@@ -8,8 +8,9 @@ body.met-sitemap-page {
 	background: #fff;
 }
 
-/* Hero: the text starts on the same left edge as the logo and the content. */
-body.met-sitemap-page .met-view .met-hero__inner,
+/* Hero: the text starts on the same left edge as the logo and the content. The
+   standard hero is the container on every page now (theme.css). The business hero
+   still has its own narrow box. */
 body.met-sitemap-page .met-view .page-hero-business__inner {
 	max-width: var(--container, 1280px);
 }
