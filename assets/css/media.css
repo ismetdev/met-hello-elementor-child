@@ -1,0 +1,816 @@
+/*
+ * Media listings: the stories, notices and releases layouts of [met_posts]
+ * (inc/media.php, inc/media-render.php). Loaded only on a page that uses one of
+ * them. See D58.
+ *
+ * Elementor and Hello Elementor set link, heading, image and button rules of their
+ * own, so selectors carry two classes and values are set on purpose. No !important.
+ *
+ * The block lines up with the header logo by itself: it is as wide as the site
+ * container and pads its sides with the site gutter. The Elementor container that
+ * holds the shortcode must therefore have no side padding of its own and no
+ * narrower content width (see D58).
+ */
+
+.met-media {
+	--m-ink: #0f1419;
+	--m-body: #3c444b;
+	--m-muted: #5a6168;
+	--m-line: rgba(15, 20, 25, 0.1);
+	--m-gold: #b98a2e;
+	--m-gold-text: #85621e;
+	--m-petrol: #0e3b40;
+	--m-card: #f7f3ec;
+	--m-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+	container-type: inline-size;
+	box-sizing: border-box;
+	width: 100%;
+	max-width: var(--container, 1280px);
+	margin: 0 auto;
+	padding: 36px var(--gutter, clamp(20px, 4vw, 40px)) 96px;
+	font-family: var(--font-sans, "Geist", -apple-system, "Segoe UI", sans-serif);
+	color: var(--m-ink);
+	line-height: 1.5;
+}
+
+.met-media *,
+.met-media *::before,
+.met-media *::after {
+	box-sizing: border-box;
+}
+
+.met-media a,
+.met-media a:hover {
+	text-decoration: none;
+}
+
+.met-media a:focus-visible,
+.met-media button:focus-visible,
+.met-media input:focus-visible {
+	outline: 2px solid var(--m-gold);
+	outline-offset: 3px;
+	border-radius: 12px;
+}
+
+/* --------------------------------------------------------------------------
+   Filter bar: year or programme pills, and the search box
+   -------------------------------------------------------------------------- */
+.met-media .met-media__bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+.met-media .met-media__pills {
+	display: flex;
+	gap: 8px;
+	min-width: 0;
+	max-width: 100%;
+	padding: 3px;
+	margin: -3px;
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+
+.met-media .met-media__pills::-webkit-scrollbar {
+	display: none;
+}
+
+.met-media .met-media__pills a.met-media__pill {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	min-height: 44px;
+	padding: 0 20px;
+	border-radius: 999px;
+	background: #eef0f1;
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 1.2;
+	white-space: nowrap;
+	color: var(--m-body);
+	transition: background-color 0.3s var(--m-ease), color 0.3s;
+}
+
+.met-media .met-media__pills a.met-media__pill:hover {
+	background: #e1e5e6;
+	color: var(--m-body);
+}
+
+.met-media .met-media__pills a.met-media__pill[aria-current="true"] {
+	background: var(--m-petrol);
+	color: #fff;
+}
+
+.met-media .met-media__search {
+	position: relative;
+	width: 280px;
+	max-width: 100%;
+	margin: 0;
+}
+
+.met-media .met-media__search input[type="search"] {
+	display: block;
+	width: 100%;
+	height: 44px;
+	margin: 0;
+	padding: 0 18px 0 44px;
+	border: 0;
+	border-radius: 999px;
+	background: #eef0f1;
+	box-shadow: none;
+	font: inherit;
+	font-size: 16px;
+	color: var(--m-ink);
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+.met-media .met-media__search input[type="search"]::placeholder {
+	color: var(--m-muted);
+	opacity: 1;
+}
+
+.met-media .met-media__search .met-media__search-btn {
+	position: absolute;
+	left: 0;
+	top: 0;
+	z-index: 1;
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 999px;
+	background: transparent;
+	color: var(--m-muted);
+	cursor: pointer;
+}
+
+.met-media .met-media__search .met-media__search-btn:hover {
+	background: transparent;
+	color: var(--m-ink);
+}
+
+.met-media .met-media__none {
+	margin: 64px 0;
+	font-size: 19px;
+	line-height: 1.5;
+	color: var(--m-muted);
+}
+
+.met-media .met-media__none a {
+	margin-left: 8px;
+	font-weight: 600;
+	color: var(--m-petrol);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+/* --------------------------------------------------------------------------
+   Picture frame: 4:3. Landscape fills it. Portrait and square show whole, on a
+   blurred copy of themselves. No picture shows the pattern.
+   -------------------------------------------------------------------------- */
+.met-media .met-media__pic {
+	position: relative;
+	display: block;
+	overflow: hidden;
+	aspect-ratio: 4 / 3;
+	border-radius: 18px;
+	background: #e9e4da;
+}
+
+.met-media .met-media__pic img {
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 100%;
+	height: 100%;
+	max-width: none;
+	margin: 0;
+	object-fit: cover;
+	transition: transform 0.7s var(--m-ease);
+}
+
+.met-media .met-media__pic .is-bg {
+	transform: scale(1.25);
+	opacity: 0.75;
+	filter: blur(28px) saturate(1.2);
+	transition: none;
+}
+
+.met-media .met-media__pic.is-whole .is-main {
+	object-fit: contain;
+}
+
+.met-media .met-media__fallback {
+	position: absolute;
+	inset: 0;
+	background-color: var(--m-card);
+	background-image: var(--pattern-light);
+	background-position: center;
+}
+
+.met-media a.met-media__card:hover .is-main {
+	transform: scale(1.035);
+}
+
+.met-media a.met-media__card:hover :is(.met-media__title, .met-media__lead-title, .met-media__rowtitle, .met-media__reltitle) {
+	color: var(--m-gold-text);
+}
+
+.met-media a.met-media__card {
+	display: block;
+	color: inherit;
+}
+
+/* --------------------------------------------------------------------------
+   Stories: lead and grid
+   -------------------------------------------------------------------------- */
+.met-media a.met-media__lead {
+	display: grid;
+	grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+	gap: 56px;
+	align-items: center;
+	margin-top: 40px;
+}
+
+.met-media .met-media__pic--lead {
+	border-radius: 24px;
+}
+
+.met-media .met-media__meta {
+	display: block;
+	margin: 0;
+	font-size: 14px;
+	color: var(--m-muted);
+}
+
+.met-media .met-media__src {
+	font-weight: 600;
+	color: var(--m-gold-text);
+}
+
+.met-media .met-media__lead-body .met-media__meta {
+	font-size: 15px;
+}
+
+.met-media .met-media__lead-title {
+	margin: 12px 0 0;
+	font-size: 38px;
+	line-height: 1.16;
+	letter-spacing: -0.025em;
+	font-weight: 700;
+	color: var(--m-ink);
+	text-wrap: balance;
+	transition: color 0.3s;
+}
+
+.met-media .met-media__lead-text {
+	display: block;
+	margin: 16px 0 0;
+	font-size: 18px;
+	line-height: 1.6;
+	color: var(--m-body);
+	text-wrap: pretty;
+}
+
+.met-media .met-media__more-link {
+	display: block;
+	margin: 22px 0 0;
+	font-size: 16px;
+	font-weight: 600;
+	color: var(--m-petrol);
+}
+
+.met-media .met-media__grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	column-gap: 28px;
+	row-gap: 52px;
+	margin-top: 64px;
+}
+
+.met-media .met-media__lead + .met-media__grid {
+	margin-top: 64px;
+}
+
+.met-media .met-media__bar + .met-media__grid {
+	margin-top: 40px;
+}
+
+.met-media .met-media__tile .met-media__meta {
+	margin-top: 18px;
+}
+
+.met-media .met-media__title {
+	margin: 6px 0 0;
+	font-size: 20px;
+	line-height: 1.32;
+	letter-spacing: -0.012em;
+	font-weight: 600;
+	color: var(--m-ink);
+	text-wrap: pretty;
+	overflow-wrap: break-word;
+	transition: color 0.3s;
+}
+
+/* --------------------------------------------------------------------------
+   Notices: date, text, thumbnail
+   -------------------------------------------------------------------------- */
+.met-media .met-media__rows {
+	margin-top: 4px;
+}
+
+.met-media .met-media__bar + .met-media__rows {
+	margin-top: 28px;
+}
+
+.met-media a.met-media__row {
+	display: grid;
+	grid-template-columns: 170px minmax(0, 1fr) 220px;
+	column-gap: 40px;
+	align-items: center;
+	padding: 32px 0;
+	border-bottom: 1px solid var(--m-line);
+}
+
+.met-media .met-media__when {
+	display: block;
+}
+
+.met-media .met-media__day {
+	display: block;
+	font-size: 34px;
+	line-height: 1;
+	font-weight: 600;
+	letter-spacing: -0.03em;
+	color: var(--m-ink);
+}
+
+.met-media .met-media__mon {
+	display: block;
+	margin-top: 6px;
+	font-size: 15px;
+	color: var(--m-muted);
+}
+
+.met-media .met-media__rowtext {
+	min-width: 0;
+}
+
+.met-media .met-media__tag {
+	display: inline-block;
+	margin-bottom: 10px;
+	padding: 3px 12px;
+	border-radius: 999px;
+	background: #f3e9d2;
+	font-size: 13px;
+	font-weight: 600;
+	color: #6b4c12;
+}
+
+.met-media .met-media__rowtitle {
+	margin: 0;
+	font-size: 24px;
+	line-height: 1.28;
+	letter-spacing: -0.018em;
+	font-weight: 600;
+	color: var(--m-ink);
+	text-wrap: pretty;
+	overflow-wrap: break-word;
+	transition: color 0.3s;
+}
+
+.met-media .met-media__rowexcerpt {
+	display: block;
+	max-width: 62ch;
+	margin: 10px 0 0;
+	font-size: 16px;
+	line-height: 1.6;
+	color: var(--m-body);
+	text-wrap: pretty;
+}
+
+.met-media .met-media__pic--thumb {
+	border-radius: 14px;
+}
+
+/* --------------------------------------------------------------------------
+   Releases: years, text rows, contact card
+   -------------------------------------------------------------------------- */
+.met-media .met-media__releases {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 320px;
+	gap: 72px;
+	align-items: start;
+	margin-top: 28px;
+}
+
+.met-media .met-media__releases.has-no-card {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.met-media .met-media__year {
+	display: grid;
+	grid-template-columns: 110px minmax(0, 1fr);
+	column-gap: 32px;
+	margin: 0 0 36px;
+	padding-bottom: 36px;
+	border-bottom: 1px solid rgba(15, 20, 25, 0.12);
+}
+
+.met-media .met-media__year:last-child {
+	margin-bottom: 0;
+}
+
+.met-media .met-media__yearhead {
+	margin: 0;
+	font-size: 26px;
+	line-height: 1.25;
+	letter-spacing: -0.02em;
+	font-weight: 600;
+	color: var(--m-ink);
+}
+
+.met-media .met-media__rel-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.met-media .met-media__rel-list li {
+	margin: 0;
+	padding: 0;
+}
+
+.met-media a.met-media__release {
+	display: grid;
+	grid-template-columns: 150px minmax(0, 1fr) 20px;
+	column-gap: 20px;
+	align-items: start;
+	min-height: 44px;
+	padding: 14px 0;
+}
+
+.met-media .met-media__rel-list li:first-child a.met-media__release {
+	padding-top: 4px;
+}
+
+.met-media .met-media__reldate {
+	padding-top: 3px;
+	font-size: 15px;
+	color: var(--m-muted);
+}
+
+.met-media .met-media__reltitle {
+	margin: 0;
+	font-size: 19px;
+	line-height: 1.4;
+	letter-spacing: -0.01em;
+	font-weight: 600;
+	color: var(--m-ink);
+	text-wrap: pretty;
+	overflow-wrap: break-word;
+	transition: color 0.3s;
+}
+
+.met-media .met-media__pdf {
+	display: inline-block;
+	margin-left: 10px;
+	padding: 1px 9px;
+	border-radius: 999px;
+	background: #f3e9d2;
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0;
+	vertical-align: 2px;
+	color: #6b4c12;
+}
+
+.met-media .met-media__arrow {
+	margin-top: 4px;
+	color: var(--m-gold-text);
+	transition: transform 0.35s var(--m-ease);
+}
+
+.met-media a.met-media__release:hover .met-media__arrow {
+	transform: translateX(5px);
+}
+
+.met-media .met-media__contact {
+	position: sticky;
+	top: calc(var(--met-header-stuck, 0px) + var(--met-adminbar-h, 0px) + 24px);
+	padding: 28px;
+	border-radius: 20px;
+	background: var(--m-petrol);
+	color: #fff;
+}
+
+.met-media .met-media__contact h2 {
+	margin: 0;
+	font-size: 21px;
+	letter-spacing: -0.015em;
+	font-weight: 600;
+	color: #fff;
+}
+
+.met-media .met-media__contact p {
+	margin: 10px 0 0;
+	font-size: 16px;
+	line-height: 1.6;
+	color: rgba(255, 255, 255, 0.86);
+}
+
+.met-media .met-media__contact p.met-media__contact-mail {
+	margin-top: 20px;
+	font-weight: 600;
+	color: #fff;
+	overflow-wrap: anywhere;
+}
+
+.met-media .met-media__contact a.met-media__contact-btn {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	margin-top: 20px;
+	padding: 0 22px;
+	border-radius: 999px;
+	background: #fff;
+	font-size: 15px;
+	font-weight: 600;
+	color: var(--m-petrol);
+	transition: background-color 0.3s var(--m-ease);
+}
+
+.met-media .met-media__contact a.met-media__contact-btn:hover {
+	background: var(--m-card);
+	color: var(--m-petrol);
+}
+
+/* --------------------------------------------------------------------------
+   Pager
+   -------------------------------------------------------------------------- */
+.met-media .met-media__pager {
+	margin-top: 72px;
+}
+
+.met-media .met-media__pager ul {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.met-media .met-media__pager li {
+	margin: 0;
+	padding: 0;
+}
+
+.met-media .met-media__pager .page-numbers {
+	display: grid;
+	place-items: center;
+	min-width: 44px;
+	height: 44px;
+	padding: 0 14px;
+	border-radius: 999px;
+	font-size: 16px;
+	font-weight: 500;
+	color: var(--m-ink);
+}
+
+.met-media .met-media__pager a.page-numbers:hover {
+	background: #eef0f1;
+	color: var(--m-ink);
+}
+
+.met-media .met-media__pager .page-numbers.current {
+	background: var(--m-petrol);
+	color: #fff;
+}
+
+.met-media .met-media__pager .page-numbers.dots {
+	color: var(--m-muted);
+}
+
+.met-media .met-media__pager a.page-numbers.next,
+.met-media .met-media__pager a.page-numbers.prev {
+	font-weight: 600;
+	color: var(--m-petrol);
+}
+
+/* --------------------------------------------------------------------------
+   More in Media
+   -------------------------------------------------------------------------- */
+.met-media .met-media__moresec {
+	margin-top: 80px;
+	padding-top: 56px;
+	border-top: 1px solid var(--m-line);
+}
+
+.met-media .met-media__moresec h2 {
+	margin: 0 0 24px;
+	font-size: 26px;
+	line-height: 1.25;
+	letter-spacing: -0.02em;
+	font-weight: 600;
+	color: var(--m-ink);
+}
+
+.met-media .met-media__moregrid {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 16px;
+}
+
+.met-media .met-media__moretile {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: 28px;
+	min-height: 150px;
+	padding: 24px;
+	border-radius: 18px;
+	background: var(--m-card);
+	color: var(--m-ink);
+	transition: transform 0.4s var(--m-ease);
+}
+
+.met-media .met-media__moretile:hover {
+	transform: translateY(-3px);
+	color: var(--m-ink);
+}
+
+.met-media .met-media__moretitle {
+	font-size: 19px;
+	font-weight: 600;
+}
+
+.met-media .met-media__moretext {
+	font-size: 15px;
+	line-height: 1.5;
+	color: #4a5157;
+}
+
+/* --------------------------------------------------------------------------
+   Motion: one soft fade-up per card, only where scroll-driven animation exists
+   -------------------------------------------------------------------------- */
+@keyframes met-media-rise {
+	from {
+		opacity: 0.001;
+		transform: translateY(20px);
+	}
+
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@supports (animation-timeline: view()) {
+	.met-media .met-media__tile,
+	.met-media a.met-media__row,
+	.met-media .met-media__year {
+		animation: met-media-rise linear both;
+		animation-timeline: view();
+		animation-range: entry 0% entry 30%;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.met-media .met-media__tile,
+	.met-media a.met-media__row,
+	.met-media .met-media__year {
+		animation: none;
+	}
+
+	.met-media .met-media__pic img,
+	.met-media .met-media__moretile,
+	.met-media .met-media__arrow,
+	.met-media .met-media__pills a.met-media__pill,
+	.met-media .met-media__lead-title,
+	.met-media .met-media__title,
+	.met-media .met-media__rowtitle,
+	.met-media .met-media__reltitle {
+		transition: none;
+	}
+
+	.met-media a.met-media__card:hover .is-main,
+	.met-media .met-media__moretile:hover,
+	.met-media a.met-media__release:hover .met-media__arrow {
+		transform: none;
+	}
+}
+
+/* --------------------------------------------------------------------------
+   Narrower than the full design. Container queries on the block itself, so they
+   hold when the block sits in a narrow column too. Widths are of the content box.
+   -------------------------------------------------------------------------- */
+@container (max-width: 920px) {
+	.met-media a.met-media__lead {
+		gap: 32px;
+	}
+
+	.met-media .met-media__grid,
+	.met-media .met-media__moregrid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.met-media a.met-media__row {
+		grid-template-columns: 130px minmax(0, 1fr) 170px;
+		column-gap: 28px;
+	}
+
+	.met-media .met-media__releases {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 48px;
+	}
+
+	.met-media .met-media__contact {
+		position: static;
+	}
+}
+
+@container (max-width: 640px) {
+	.met-media a.met-media__lead {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 20px;
+	}
+
+	.met-media .met-media__lead-title {
+		font-size: 27px;
+	}
+
+	.met-media .met-media__grid,
+	.met-media .met-media__moregrid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.met-media .met-media__grid {
+		row-gap: 36px;
+	}
+
+	.met-media .met-media__bar {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.met-media .met-media__search {
+		width: 100%;
+	}
+
+	.met-media a.met-media__row {
+		grid-template-columns: minmax(0, 1fr) 96px;
+		column-gap: 16px;
+		row-gap: 12px;
+		align-items: start;
+		padding: 24px 0;
+	}
+
+	.met-media .met-media__when {
+		display: flex;
+		grid-column: 1 / -1;
+		align-items: baseline;
+		gap: 8px;
+	}
+
+	.met-media .met-media__mon {
+		margin-top: 0;
+	}
+
+	.met-media .met-media__pic--thumb {
+		aspect-ratio: 4 / 5;
+	}
+
+	.met-media .met-media__rowtitle {
+		font-size: 20px;
+	}
+
+	.met-media .met-media__year {
+		grid-template-columns: minmax(0, 1fr);
+		row-gap: 14px;
+	}
+
+	.met-media a.met-media__release {
+		grid-template-columns: minmax(0, 1fr) 20px;
+	}
+
+	.met-media .met-media__reldate {
+		grid-column: 1 / -1;
+		padding-bottom: 4px;
+	}
+
+	.met-media .met-media__moretile {
+		min-height: 0;
+		gap: 10px;
+	}
+}

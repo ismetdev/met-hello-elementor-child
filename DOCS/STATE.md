@@ -9,8 +9,8 @@ Last updated: 2026-12-25
 
 | | |
 |---|---|
-| Shipped version | **1.17.0**, tag `v1.17.0` (latest, 2026-12-25): header flicker fix and the Legal document page template ([D57](DECISIONS.md#d57)). Before it, 1.16.1 (title and company page alignment), 1.16.0 (Sitemap page), 1.15.1 and 1.15.0 |
-| Local version | **1.17.0**, same as shipped |
+| Shipped version | **1.18.0**, tag `v1.18.0` (latest, 2026-12-25): Media listing layouts, Media details fields and the Programmes taxonomy ([D58](DECISIONS.md#d58)). Before it, 1.17.0 (header flicker fix, Legal document template), 1.16.1 (title and company page alignment), 1.16.0 (Sitemap page), 1.15.1 and 1.15.0 |
+| Local version | **1.18.0**, same as shipped |
 | Staging status | **v2.iiumholdings.com.my runs 1.12.3**, with Hello Elementor 3.5.2 and MetCPT 1.7.0. Header chrome on, footer toggle off (footer from Header Footer Elementor), homepage is an Elementor page as the front page. Presented to the Group MD/CEO on 2026-08-11 |
 | In progress | Nothing. The main site install is done by Web Engineer Main |
 | Main site | Live since November 2026 on this theme (1.12.6 plus the 21 Dec edits), Hello Elementor 3.5.2, MetCPT 1.8.0, WordPress 7.2, PHP 8.5.14. Gallery is Page 168 at `/gallery/` |
@@ -66,6 +66,7 @@ Elementor pages, or the MetCPT custom post types.
 | External photo albums | [inc/albums.php](../inc/albums.php) | Added 1.11.0. `_met_album_url` post meta plus a "View the full album" button in `single.php`. Photos stay on Facebook; WordPress holds the pointer. See [DECISIONS D46](DECISIONS.md#d46) |
 | Gallery and album pages | [inc/gallery.php](../inc/gallery.php), [single-album.php](../single-album.php), [template-parts/gallery-card.php](../template-parts/gallery-card.php), [assets/css/gallery.css](../assets/css/gallery.css), [assets/css/album.css](../assets/css/album.css), [assets/js/gallery.js](../assets/js/gallery.js), [assets/js/album.js](../assets/js/album.js) | Added 1.13.0, not released. `layout="gallery"` listing, album page, photo viewer. See [DECISIONS D51](DECISIONS.md#d51) |
 | Related stories | [inc/related-stories.php](../inc/related-stories.php), [template-parts/related-stories.php](../template-parts/related-stories.php), [assets/css/single-event.css](../assets/css/single-event.css) | Added 1.15.0, not released. Three stories per post from word overlap, stored in `_met_related`, rebuilt by WP-Cron. Call `met_hello_child_related_build_all()` once after install. See [D53](DECISIONS.md#d53) |
+| Media listings (News, Announcements, Press Releases, CSR) | [inc/media.php](../inc/media.php), [inc/media-render.php](../inc/media-render.php), [assets/css/media.css](../assets/css/media.css), [assets/js/media-admin.js](../assets/js/media-admin.js) | Added 1.18.0. `[met_posts]` layouts `stories`, `notices`, `releases`; fields `met_source_name`, `met_source_url`, `met_release_pdf`; taxonomy `met_programme`. See [D58](DECISIONS.md#d58) |
 | `<main>` landmark on Elementor Pages | [inc/setup.php](../inc/setup.php) | Added 1.8.0. Elementor's own page templates printed none. See D27 |
 | Auto-update pipeline | [inc/updater.php](../inc/updater.php), [release.yml](../.github/workflows/release.yml) | Shipped 1.4.0, verified by the 1.4.1 release |
 

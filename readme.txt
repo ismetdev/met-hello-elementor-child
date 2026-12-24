@@ -80,6 +80,24 @@ Maintenance during WordPress updates (drop-in):
 
 == Changelog ==
 
+= 1.18.0 =
+* New: the four Media pages get a new listing. `[met_posts]` has three new
+  layouts: `stories` (News and CSR: one lead story, then a three column grid),
+  `notices` (Announcements: date, title, excerpt, thumbnail) and `releases`
+  (Press Releases: a text list grouped by year, with a "Media enquiries" card).
+  New attributes: `filter="year"` or `filter="programme"`, `search="yes"`,
+  `more="yes"` ("More in Media" tiles from the header menu) and
+  `contact_email`. Filters, search and paging work on the server, so they also
+  work with JavaScript off. Filtered and search views are noindex and point
+  their canonical URL to the clean page.
+* New: Posts get a "Media details" box with source name, source link and a PDF
+  from the Media Library. A post with a source link shows "Source" and "Read
+  the original report" at its end; a post with a PDF shows "Download PDF".
+* New: Posts get a "Programmes" taxonomy for CSR. No public archive page.
+* New: card pictures are never cropped when portrait or square (shown whole on
+  a blurred copy). Dates in these listings read like "4 November 2026".
+* The existing grid, list, album and gallery layouts are unchanged.
+
 = 1.17.0 =
 * Fix: the header no longer flickers when the page rests at a small scroll
   position (between about 50 and 120px). The utility bar used to shrink from

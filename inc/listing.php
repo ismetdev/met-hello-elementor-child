@@ -26,7 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return string[]
  */
 function met_hello_child_listing_layouts() {
-	return array( 'grid', 'list', 'album', 'gallery' );
+	return array_merge( array( 'grid', 'list', 'album', 'gallery' ), met_hello_child_media_layouts() );
 }
 
 /**
@@ -48,6 +48,9 @@ add_action( 'init', 'met_hello_child_register_listing_shortcode' );
  * @return string
  */
 function met_hello_child_render_listing( $atts ) {
+	// Kept to tell a count the editor wrote from the default (media layouts only).
+	$given = is_array( $atts ) ? $atts : array();
+
 	$atts = shortcode_atts(
 		array(
 			'category'         => '',
@@ -58,6 +61,10 @@ function met_hello_child_render_listing( $atts ) {
 			'featured'         => 'no',
 			'paged'            => 'no',
 			'empty'            => '',
+			'filter'           => '',
+			'search'           => 'no',
+			'more'             => 'no',
+			'contact_email'    => '',
 		),
 		$atts,
 		'met_posts'
@@ -68,6 +75,13 @@ function met_hello_child_render_listing( $atts ) {
 	// The gallery layout has its own query, markup and assets (inc/gallery.php).
 	if ( 'gallery' === $layout ) {
 		return met_hello_child_render_gallery( $atts );
+	}
+
+	// The stories, notices and releases layouts live in inc/media.php and inc/media-render.php.
+	if ( in_array( $layout, met_hello_child_media_layouts(), true ) ) {
+		$atts['count'] = isset( $given['count'] ) ? $given['count'] : '';
+
+		return met_hello_child_render_media( $atts, $layout );
 	}
 
 	$columns  = min( 4, max( 2, (int) $atts['columns'] ) );

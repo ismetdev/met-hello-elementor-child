@@ -20,6 +20,18 @@ transcripts, moved to the archive with those entries.
 
 ---
 
+## 2026-12-25: v1.18.0 Media listings
+
+[D58](DECISIONS.md#d58). Branch `feat/media-listing-1.18.0`.
+
+- **Built.** Layouts `stories`, `notices`, `releases` for `[met_posts]`, with `filter`, `search`, `more` and `contact_email`. Post fields in one "Media details" box, taxonomy `met_programme`, extra block on the single post.
+- **Tested locally** (4 test pages in Elementor full width containers, 69 test posts, 6 test images): left edge equals the logo at 1440, 1280, 820, 390 and 360, no horizontal scroll, portrait and square shown whole, landscape fills, missing images use the pattern, long Malay titles, empty results, page 2 with a filter, noindex and canonical with Yoast active, meta box save (bad nonce, no nonce, subscriber, bad URL, non PDF), single post with and without fields. `media.css` is not loaded on the home page, Gallery, category pages, search or other pages.
+- **Found while testing.** The first CSS version lost to `.met-media a.met-media__card { display: block }`, so lead, rows and release rows were not grids. Fixed by giving those rules the same `a.` specificity. Yoast prints no canonical on a noindex page, so the theme prints one for filtered views.
+- **Environment note.** In the local site, `wp_filter_content_tags` adds a second `loading` and `fetchpriority` to images that already have them. It does this for any `<img>`, not only ours. The first value wins, so the lead is still eager and high priority.
+- **Test data.** Temporary posts, images, terms, pages, menu items and one admin user on the local site only, deleted afterwards.
+
+---
+
 ## 2026-12-25: v1.17.0 header flicker fix and Legal document template
 
 [D57](DECISIONS.md#d57). Branch `feat/legal-template-1.17.0`.

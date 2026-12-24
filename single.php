@@ -228,6 +228,8 @@ while ( have_posts() ) :
 							);
 
 	if ( ! $met_is_gallery ) {
+		// Source link and PDF button, when the "Media details" fields are set (D58).
+		echo met_hello_child_media_single_extras( $met_post_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the helper.
 		$met_album_button();
 	}
 	?>

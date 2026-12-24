@@ -1543,3 +1543,33 @@ Pages in the list: 921 Business, 7825 RISE2030, 148, 150, 152, 154, 156, 160, 16
 10. **No language switch yet.** The mockup has one for the notice; the brief said not to add it.
 
 **Not done on purpose.** Elementor is not used. The mockup's own JS and its hard-coded text are not copied.
+
+## D58: Media listings, Media details fields and the Programmes taxonomy <a id="d58"></a>
+
+**Date:** 2026-12-25. **Version:** 1.18.0.
+
+**Layouts.** `[met_posts]` gets `layout="stories"` (lead plus three column grid; News and CSR), `"notices"` (date column, title, excerpt, thumbnail; Announcements) and `"releases"` (text list grouped by year plus a "Media enquiries" card; Press Releases). They live in `inc/media.php` (fields, taxonomy, query vars, robots, canonical, assets) and `inc/media-render.php` (markup). `inc/listing.php` only dispatches to them, so grid, list, album and gallery are untouched. Count default: 10 (1 lead plus 9, lead only on page 1), releases 40. An explicit `count` wins.
+
+**Attributes.** `filter="year"` (All, latest three years that have posts, Earlier) or `filter="programme"` (only terms that have posts in the listed category), `search="yes"`, `more="yes"`, `contact_email` (card hidden when empty).
+
+**Query vars** (GET, prefixed): `met_year` (4 digits or `earlier`, whitelisted against the years that have posts), `met_prog` (term slug, whitelisted), `met_q` (max 80 characters), `met_pg` (1 to 999). Pills are links, search is a GET form, paging uses `met_pg`, so everything works with JavaScript off. An unknown year or programme is ignored. Search also matches `met_source_name` (scoped `posts_search` filter).
+
+**Indexing.** A filtered or search view is `noindex, follow` and its canonical is the clean page. Unfiltered page 2 and later keep `?met_pg=N` as canonical. Both core (`wp_robots`, `get_canonical_url`) and Yoast (`wpseo_robots`, `wpseo_canonical`) are filtered. Yoast prints no canonical on a noindex page, so the theme prints it itself in `wp_head` when `WPSEO_VERSION` is defined.
+
+**Fields** (Posts, one "Media details" box, nonce `met_hello_child_media_nonce`, `edit_post` check, all `show_in_rest`): `met_source_name` (text), `met_source_url` (http or https only), `met_release_pdf` (attachment ID, must be an application/pdf attachment). Empty value deletes the meta. News cards show "source, date"; date only without a source. Releases show a PDF label only with a PDF. Single post: with a source URL, "Source: name" (host if no name) and "Read the original report" (new tab, `rel="noopener"`); with a PDF, "Download PDF". Both empty prints nothing.
+
+**Taxonomy `met_programme`** on posts: not hierarchical, `public` false, `publicly_queryable` false, `show_ui` true, `show_in_rest` true, `show_admin_column` true, no rewrite, no query var. It never gets an archive or a sitemap entry. CSR cards show the programme name in place of the category.
+
+**Images.** Frame is 4:3. Ratio 1.2 or wider fills it. Narrower (portrait, square) is shown whole (`object-fit: contain`) on a blurred copy of itself, which also removes the empty band. Sizes `medium_large` for cards, `large` for the lead, srcset capped at the `large` width (never the full original), `sizes` set, width and height set, lead `loading="eager"` and `fetchpriority="high"`, the rest lazy. No picture: the existing pattern. Card pictures have empty `alt` because the heading is the link text.
+
+**Dates** always `j F Y` ("4 November 2026"), set in the listing code; the site date setting is not changed. Press Releases rows show the full date as well, under their year heading. Category `wishes` shows a "Greeting" label in Announcements.
+
+**More in Media.** Tiles are the children of the Media item in the `menu-1` location, minus the current page, no hard-coded URLs. Text is the menu description or the page excerpt.
+
+**Alignment.** `.met-media` sets its own `max-width: var(--container)` and side padding `var(--gutter)`, so the content starts on the logo line whatever the Elementor container does, as long as the container is full width with no side padding (the container holding the shortcode and every parent up to the page). Container queries (`container-type: inline-size`) switch the layouts, so the block adapts to its own width.
+
+**CSS lesson.** Hello and Elementor style bare `a`, `button` and `img`, and `.met-media a.met-media__card` sets `display: block`. Any card rule that needs `display: grid` must use `.met-media a.met-media__x` or it loses. No `!important`.
+
+**Motion.** Slight image zoom on hover, one soft fade-up per tile, row or year (CSS scroll-driven, only inside `@supports (animation-timeline: view())`), none with `prefers-reduced-motion`. No script on the front end.
+
+**Not done on purpose.** The mockup's JS, sample text and image URLs are not copied. No content or database change on live.

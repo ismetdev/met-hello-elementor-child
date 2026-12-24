@@ -713,3 +713,81 @@
 		font-size: 16px;
 	}
 }
+
+/* Source line, original report link and PDF button, from the "Media details"
+   fields (inc/media.php). Prints nothing when the fields are empty. */
+.met-single .post-body__inner .post-source {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px 16px;
+	max-width: var(--reading);
+	margin: var(--space-6) auto 40px;
+	padding-top: var(--space-5);
+	border-top: 1px solid var(--hairline);
+}
+
+.met-single .post-body__inner .post-source__line {
+	flex: 1 1 100%;
+	margin: 0;
+	font-size: var(--text-base);
+	color: var(--ink-soft);
+}
+
+.met-single .post-body__inner .post-source__line strong {
+	color: var(--ink);
+	font-weight: 600;
+}
+
+.met-single .post-body__inner .post-source__btn {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-3);
+	min-height: 48px;
+	padding: 0 var(--space-6);
+	border: 1.5px solid var(--petrol);
+	border-radius: 999px;
+	background: var(--petrol);
+	font-weight: 600;
+	font-size: var(--text-base);
+	text-decoration: none;
+	color: #fff;
+	transition: background var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+
+.met-single .post-body__inner .post-source__btn--line {
+	background: transparent;
+	color: var(--petrol);
+}
+
+.met-single .post-body__inner .post-source__btn:hover {
+	background: var(--petrol-900, var(--petrol));
+	color: #fff;
+	transform: translateY(-2px);
+}
+
+.met-single .post-body__inner .post-source__btn--line:hover {
+	background: var(--paper);
+	color: var(--petrol);
+}
+
+.met-single .post-body__inner .post-source__btn:focus-visible {
+	outline: 3px solid var(--gold-text);
+	outline-offset: 3px;
+}
+
+.met-single .post-body__inner .post-source__btn svg {
+	width: 18px;
+	height: 18px;
+	flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.met-single .post-body__inner .post-source__btn {
+		transition: none;
+	}
+
+	.met-single .post-body__inner .post-source__btn:hover {
+		transform: none;
+	}
+}
