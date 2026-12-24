@@ -166,9 +166,9 @@
 }
 
 .met-single .post-byline__by {
-	font-size: var(--text-md);
-	font-weight: 600;
-	color: var(--ink);
+	font-size: 14px;
+	font-weight: 400;
+	color: var(--ink-soft);
 }
 
 .met-single .post-byline__name {
@@ -202,7 +202,8 @@
 }
 
 .met-single .post-byline__part:not(:last-child)::after {
-	content: " \00b7";
+	content: "\00b7";
+	margin-left: 0.4em;
 }
 
 @media (min-width: 1001px) {
@@ -228,6 +229,12 @@
 
 	.met-single .post-body__inner {
 		max-width: 740px;
+		margin: 0;
+	}
+
+	/* The bottom row lines up with the 1200px content edges. */
+	.met-single .post-body--end .post-end {
+		max-width: none;
 		margin: 0;
 	}
 }

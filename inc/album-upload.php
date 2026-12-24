@@ -249,7 +249,9 @@ function met_hello_child_album_convert_upload( $upload ) {
 	if ( $editor instanceof WP_Image_Editor_Imagick && method_exists( $editor, 'strip_meta' ) ) {
 		try {
 			$strip = new ReflectionMethod( $editor, 'strip_meta' );
-			$strip->setAccessible( true );
+			if ( PHP_VERSION_ID < 80100 ) {
+				$strip->setAccessible( true ); // Needed before PHP 8.1, deprecated in 8.5.
+			}
 			$strip->invoke( $editor );
 		} catch ( Exception $e ) {
 			unset( $e ); // The chunk check below still removes it.

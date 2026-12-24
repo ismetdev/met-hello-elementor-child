@@ -368,8 +368,9 @@ function met_hello_child_restore_related_posts( $related ) {
 
 /**
  * The Related Posts block on its own, for the post that is being shown.
- * The plugin method adds its block to the content it is given, so it is given an empty string.
- * auto_show() adds its block to the content it is given, so it is given ''.
+ *
+ * The plugin method adds its block to the content it is given, so it is given an
+ * empty string.
  *
  * @param array $related Result of met_hello_child_detach_related_posts().
  * @return string
