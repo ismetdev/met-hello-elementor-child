@@ -20,9 +20,19 @@ transcripts, moved to the archive with those entries.
 
 ---
 
-## 2026-12-24: v1.16.1 title and company page alignment (branch, NOT released)
+## 2026-12-25: v1.17.0 header flicker fix and Legal document template
 
-Branch `fix/hero-align-1.16.1`. No merge or release until the owner approves. [D56](DECISIONS.md#d56).
+[D57](DECISIONS.md#d57). Branch `feat/legal-template-1.17.0`.
+
+- **Header.** Reproduced the flicker locally (85 class changes in 1.5s at scrollY 70 on the old code). The header now sticks with a negative top equal to the utility bar, no script, no height change. 0 instabilities across 5 viewports, 8 scroll positions, long and barely scrollable pages. Admin bar offset checked at 1440, 700 and 500.
+- **Template.** "Legal document" page template, meta `met_legal_updated` and `met_legal_label`, Page Excerpt as subtitle, four block classes. Tested on three block editor test pages at 1440, 1280, 820, 390 and 360: left edges match the logo, no horizontal scroll, JS off, reduced motion, print rules.
+- **Test data.** Four temporary pages and one admin user on the local site only, deleted afterwards. Nothing committed from them.
+
+---
+
+## 2026-12-24: v1.16.1 title and company page alignment (released)
+
+Released 2026-12-24 as `v1.16.1`. [D56](DECISIONS.md#d56).
 
 - **Part A.** The standard hero box is the container, so titles start on the logo's left edge on every Page Hero page, search, category, author and 404.
 - **Part B.** Company Pages: text, cards and buttons start on the logo edge, left and right. Page IDs in `elementor-base.css`, 156 included (Daya Bersih on live, front page only on the old local copy).

@@ -1,0 +1,863 @@
+/*
+ * Legal document page template (page-templates/template-legal.php). Loaded on
+ * Pages that use that template only. See D57.
+ *
+ * Colours and sizes are set on purpose: Hello Elementor and the Elementor kit set
+ * link, heading, list and button rules of their own, and they must not win here.
+ * Selectors carry two classes for the same reason. No !important.
+ *
+ * Block classes an editor can add under Advanced, Additional CSS class(es):
+ *   met-legal-cards    Group of Groups; each inner Group holds an H3 and a paragraph.
+ *   met-legal-checks   List block; check icon and hairline on every row.
+ *   met-legal-contact  Group: a small label paragraph, the email paragraph, then a
+ *                      Buttons block with one button (shown as a white pill).
+ *   met-legal-links    Buttons block; every button is a white outline pill.
+ */
+
+body.met-legal-page {
+	background: #fff;
+}
+
+.met-legal {
+	--legal-top: calc(var(--met-header-stuck, 0px) + var(--met-adminbar-h, 0px));
+	--legal-ink: #0f1419;
+	--legal-body: #3c444b;
+	--legal-muted: #5a6168;
+	--legal-line: rgba(15, 20, 25, 0.1);
+	--legal-gold: #b98a2e;
+	--legal-gold-text: #85621e;
+	--legal-petrol: #0e3b40;
+	--legal-card: #f7f3ec;
+	--legal-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+	font-family: var(--font-sans, "Geist", -apple-system, "Segoe UI", sans-serif);
+	color: var(--legal-ink);
+	background: #fff;
+	line-height: 1.5;
+}
+
+.met-legal *,
+.met-legal *::before,
+.met-legal *::after {
+	box-sizing: border-box;
+}
+
+/* Smooth anchor scroll, and room for the header plus the sticky bar. */
+html:has(.met-legal) {
+	scroll-behavior: smooth;
+	scroll-padding-top: calc(var(--met-header-stuck, 0px) + var(--met-adminbar-h, 0px) + 100px);
+}
+
+/* --------------------------------------------------------------------------
+   Hero: the standard petrol hero. Only the meta line is new.
+   -------------------------------------------------------------------------- */
+.met-legal .met-legal__meta {
+	margin: 22px 0 0;
+	color: rgba(255, 255, 255, 0.78);
+}
+
+/* --------------------------------------------------------------------------
+   Sticky bar: tabs, print button, reading progress line
+   -------------------------------------------------------------------------- */
+.met-legal .met-legal__bar {
+	position: sticky;
+	top: var(--legal-top);
+	z-index: var(--wp--custom--z--sticky, 100);
+	background: rgba(255, 255, 255, 0.95);
+	border-bottom: 1px solid var(--legal-line);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+	.met-legal .met-legal__bar {
+		background: rgba(255, 255, 255, 0.82);
+		-webkit-backdrop-filter: saturate(180%) blur(20px);
+		backdrop-filter: saturate(180%) blur(20px);
+	}
+}
+
+.met-legal .met-legal__bar-inner {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	max-width: var(--container, 1280px);
+	margin: 0 auto;
+	padding: 10px var(--gutter, clamp(20px, 4vw, 40px));
+}
+
+.met-legal .met-legal__tabs {
+	display: inline-flex;
+	flex-wrap: wrap;
+	max-width: 100%;
+	padding: 4px;
+	gap: 2px;
+	border-radius: 24px;
+	background: #eef0f1;
+}
+
+.met-legal .met-legal__tabs a {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 40px;
+	padding: 0 18px;
+	border-radius: 999px;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 1.2;
+	text-align: center;
+	text-decoration: none;
+	color: var(--legal-body);
+	background: transparent;
+	transition: background-color 0.3s var(--legal-ease), box-shadow 0.3s var(--legal-ease), color 0.3s;
+}
+
+.met-legal .met-legal__tabs a:hover {
+	color: var(--legal-ink);
+	background: rgba(255, 255, 255, 0.55);
+}
+
+.met-legal .met-legal__tabs a[aria-current="page"] {
+	background: #fff;
+	color: var(--legal-ink);
+	font-weight: 600;
+	box-shadow: 0 1px 3px rgba(15, 20, 25, 0.16);
+}
+
+.met-legal .met-legal__print {
+	min-height: 44px;
+	padding: 0 20px;
+	border: 1px solid rgba(15, 20, 25, 0.2);
+	border-radius: 999px;
+	background: #fff;
+	font: inherit;
+	font-size: 14px;
+	font-weight: 500;
+	color: var(--legal-ink);
+	cursor: pointer;
+	transition: background-color 0.3s var(--legal-ease), border-color 0.3s;
+}
+
+.met-legal .met-legal__print[hidden] {
+	display: none;
+}
+
+.met-legal .met-legal__print:hover {
+	background: var(--legal-card);
+	border-color: rgba(15, 20, 25, 0.35);
+	color: var(--legal-ink);
+}
+
+.met-legal .met-legal__prog {
+	position: absolute;
+	left: 0;
+	bottom: -1px;
+	width: 100%;
+	height: 2px;
+	background: var(--legal-gold);
+	transform-origin: left;
+	transform: scaleX(0);
+	pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Layout: 260px list, 720px text, aligned to the header logo
+   -------------------------------------------------------------------------- */
+.met-legal .met-legal__layout {
+	display: grid;
+	grid-template-columns: 260px minmax(0, 720px);
+	column-gap: 88px;
+	max-width: var(--container, 1280px);
+	margin: 0 auto;
+	padding: 64px var(--gutter, clamp(20px, 4vw, 40px)) 96px;
+}
+
+.met-legal.met-legal--no-toc .met-legal__layout {
+	grid-template-columns: minmax(0, 720px);
+}
+
+.met-legal .met-legal__article {
+	min-width: 0;
+}
+
+/* "On this page", desktop */
+.met-legal .met-legal__toc {
+	position: sticky;
+	top: calc(var(--legal-top) + 92px);
+	align-self: start;
+	max-height: calc(100vh - var(--legal-top) - 116px);
+	overflow-y: auto;
+}
+
+.met-legal .met-legal__toc-h {
+	margin: 0 0 10px;
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--legal-muted);
+}
+
+.met-legal .met-legal__toc ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.met-legal .met-legal__toc li {
+	margin: 0;
+	padding: 0;
+}
+
+.met-legal .met-legal__toc a {
+	display: flex;
+	align-items: center;
+	min-height: 40px;
+	padding: 2px 0 2px 16px;
+	border-left: 2px solid var(--legal-line);
+	font-size: 14px;
+	line-height: 1.35;
+	text-decoration: none;
+	color: var(--legal-muted);
+	transition: border-color 0.35s var(--legal-ease), color 0.35s;
+}
+
+.met-legal .met-legal__toc a:hover {
+	color: var(--legal-ink);
+}
+
+.met-legal .met-legal__toc a[aria-current="true"] {
+	border-left-color: var(--legal-gold);
+	color: var(--legal-ink);
+	font-weight: 600;
+}
+
+/* "On this page", below 1000px */
+.met-legal .met-legal__mtoc {
+	display: none;
+	margin-bottom: 28px;
+}
+
+.met-legal .met-legal__mtoc summary {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 52px;
+	padding: 0 18px;
+	border-radius: 14px;
+	background: #eef0f1;
+	font-size: 15px;
+	font-weight: 600;
+	color: var(--legal-ink);
+	cursor: pointer;
+	list-style: none;
+}
+
+.met-legal .met-legal__mtoc summary::-webkit-details-marker {
+	display: none;
+}
+
+.met-legal .met-legal__mtoc summary::after {
+	content: "";
+	flex: none;
+	width: 18px;
+	height: 18px;
+	background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%230F1419' stroke-width='2' stroke-linecap='round'><path d='M6 9l6 6 6-6'/></svg>") center / 18px no-repeat;
+	transition: transform 0.3s var(--legal-ease);
+}
+
+.met-legal .met-legal__mtoc[open] summary::after {
+	transform: rotate(180deg);
+}
+
+.met-legal .met-legal__mtoc nav {
+	display: flex;
+	flex-direction: column;
+	padding: 6px 18px;
+}
+
+.met-legal .met-legal__mtoc nav a {
+	display: flex;
+	align-items: center;
+	min-height: 44px;
+	border-bottom: 1px solid rgba(15, 20, 25, 0.08);
+	font-size: 15px;
+	text-decoration: none;
+	color: var(--legal-petrol);
+}
+
+.met-legal .met-legal__mtoc nav a:last-child {
+	border-bottom: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Text
+   -------------------------------------------------------------------------- */
+.met-legal .met-legal__body {
+	min-width: 0;
+	font-size: 17px;
+	line-height: 1.7;
+	color: var(--legal-body);
+	overflow-wrap: break-word;
+}
+
+.met-legal .met-legal__body p {
+	margin: 16px 0 0;
+	font-size: 17px;
+	line-height: 1.7;
+	color: var(--legal-body);
+	text-wrap: pretty;
+}
+
+/* First paragraph is the lead. */
+.met-legal .met-legal__body .met-legal__intro > p:first-child,
+.met-legal .met-legal__body > p:first-child {
+	margin: 0;
+	font-size: 22px;
+	line-height: 1.55;
+	letter-spacing: -0.01em;
+	color: var(--legal-ink);
+}
+
+.met-legal .met-legal__body .met-legal__intro > p + p {
+	margin-top: 18px;
+}
+
+.met-legal .met-legal__body h2 {
+	margin: 0;
+	font-size: 26px;
+	line-height: 1.25;
+	letter-spacing: -0.02em;
+	font-weight: 600;
+	color: var(--legal-ink);
+}
+
+/* Each section carries the hairline. If the sections could not be wrapped, the
+   bare H2 carries it instead. */
+.met-legal .met-legal__body .met-legal__sec,
+.met-legal .met-legal__body > h2 {
+	margin-top: 44px;
+	padding-top: 44px;
+	border-top: 1px solid var(--legal-line);
+}
+
+.met-legal .met-legal__body > .met-legal__sec:first-child,
+.met-legal .met-legal__body > h2:first-child {
+	margin-top: 0;
+	padding-top: 0;
+	border-top: 0;
+}
+
+.met-legal .met-legal__body h3 {
+	margin: 28px 0 0;
+	font-size: 18px;
+	line-height: 1.35;
+	font-weight: 600;
+	color: var(--legal-ink);
+}
+
+.met-legal .met-legal__body h2 + h3 {
+	margin-top: 16px;
+}
+
+.met-legal .met-legal__body ul,
+.met-legal .met-legal__body ol {
+	margin: 16px 0 0;
+	padding-left: 1.4em;
+	font-size: 17px;
+	line-height: 1.7;
+	color: var(--legal-body);
+}
+
+.met-legal .met-legal__body li {
+	margin: 8px 0 0;
+	padding-left: 0.2em;
+}
+
+.met-legal .met-legal__body li::marker {
+	color: var(--legal-gold-text);
+}
+
+.met-legal .met-legal__body a:where(:not(.wp-block-button__link)) {
+	color: var(--legal-petrol);
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 3px;
+	overflow-wrap: anywhere;
+}
+
+.met-legal .met-legal__body a:where(:not(.wp-block-button__link)):hover {
+	color: var(--legal-gold-text);
+}
+
+.met-legal .met-legal__body strong {
+	color: var(--legal-ink);
+	font-weight: 600;
+}
+
+.met-legal .met-legal__body hr {
+	margin: 32px 0;
+	border: 0;
+	border-top: 1px solid var(--legal-line);
+}
+
+/* Tables scroll inside their own box, never the page. */
+.met-legal .met-legal__body .wp-block-table,
+.met-legal .met-legal__body figure.wp-block-table {
+	margin: 20px 0 0;
+	overflow-x: auto;
+}
+
+.met-legal .met-legal__body table {
+	width: 100%;
+	margin: 20px 0 0;
+	border-collapse: collapse;
+	font-size: 15px;
+	line-height: 1.55;
+	color: var(--legal-body);
+}
+
+.met-legal .met-legal__body .wp-block-table table {
+	margin: 0;
+}
+
+.met-legal .met-legal__body th,
+.met-legal .met-legal__body td {
+	padding: 12px 14px;
+	border: 0;
+	border-bottom: 1px solid var(--legal-line);
+	text-align: left;
+	vertical-align: top;
+}
+
+.met-legal .met-legal__body th {
+	background: var(--legal-card);
+	font-weight: 600;
+	color: var(--legal-ink);
+}
+
+/* --------------------------------------------------------------------------
+   Block classes
+   -------------------------------------------------------------------------- */
+
+/* Cards. width:100% on each card keeps core's auto side margins (constrained
+   Group layout) from shrinking it inside the grid track. */
+.met-legal .met-legal__body .met-legal-cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 12px;
+	margin: 20px 0 0;
+	padding: 0;
+}
+
+.met-legal .met-legal__body .met-legal-cards > * {
+	width: 100%;
+	max-width: none;
+	margin: 0;
+	padding: 22px;
+	border-radius: 18px;
+	background: var(--legal-card);
+	transition: transform 0.4s var(--legal-ease);
+}
+
+.met-legal .met-legal__body .met-legal-cards > *:hover {
+	transform: translateY(-3px);
+}
+
+.met-legal .met-legal__body .met-legal-cards h3 {
+	margin: 0;
+	font-size: 16px;
+	line-height: 1.35;
+	font-weight: 600;
+}
+
+.met-legal .met-legal__body .met-legal-cards p {
+	margin: 10px 0 0;
+	font-size: 15px;
+	line-height: 1.6;
+}
+
+/* Check list. */
+.met-legal .met-legal__body ul.met-legal-checks,
+.met-legal .met-legal__body .met-legal-checks ul {
+	margin: 14px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.met-legal .met-legal__body .met-legal-checks li {
+	position: relative;
+	margin: 0;
+	padding: 13px 0 13px 34px;
+	border-bottom: 1px solid rgba(15, 20, 25, 0.08);
+	font-size: 17px;
+	line-height: 1.55;
+	color: var(--legal-body);
+}
+
+.met-legal .met-legal__body .met-legal-checks li::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 16px;
+	width: 20px;
+	height: 20px;
+	background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2385621E' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12.5l4.5 4.5L19 7.5'/></svg>") center / 20px no-repeat;
+}
+
+/* Contact card: label, email, then a Buttons block. */
+.met-legal .met-legal__body .met-legal-contact {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	column-gap: 16px;
+	align-items: center;
+	margin: 20px 0 0;
+	padding: 22px 24px;
+	border-radius: 18px;
+	background: var(--legal-petrol);
+	color: #fff;
+}
+
+.met-legal .met-legal__body .met-legal-contact > * {
+	grid-column: 1;
+	width: 100%;
+	max-width: none;
+	margin: 0;
+	text-align: left;
+}
+
+.met-legal .met-legal__body .met-legal-contact p {
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.5;
+	color: rgba(255, 255, 255, 0.78);
+}
+
+.met-legal .met-legal__body .met-legal-contact p + p {
+	margin-top: 2px;
+	font-size: 18px;
+	font-weight: 600;
+	line-height: 1.4;
+	color: #fff;
+	overflow-wrap: anywhere;
+}
+
+.met-legal .met-legal__body .met-legal-contact a:where(:not(.wp-block-button__link)),
+.met-legal .met-legal__body .met-legal-contact a:where(:not(.wp-block-button__link)):hover {
+	color: #fff;
+	text-decoration: none;
+}
+
+.met-legal .met-legal__body .met-legal-contact .wp-block-buttons {
+	grid-column: 2;
+	grid-row: 1 / span 2;
+	width: auto;
+	margin: 0;
+}
+
+.met-legal .met-legal__body .met-legal-contact .wp-block-button__link {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 0 22px;
+	border: 0;
+	border-radius: 999px;
+	background: #fff;
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.2;
+	text-decoration: none;
+	color: var(--legal-petrol);
+	transition: background-color 0.3s var(--legal-ease);
+}
+
+.met-legal .met-legal__body .met-legal-contact .wp-block-button__link:hover {
+	background: var(--legal-card);
+	color: var(--legal-petrol);
+}
+
+/* Link buttons: white outline pills. */
+.met-legal .met-legal__body .met-legal-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin: 18px 0 0;
+}
+
+.met-legal .met-legal__body .met-legal-links .wp-block-button {
+	margin: 0;
+}
+
+.met-legal .met-legal__body .met-legal-links .wp-block-button__link {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 0 20px;
+	border: 1px solid rgba(14, 59, 64, 0.3);
+	border-radius: 999px;
+	background: #fff;
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 1.2;
+	text-decoration: none;
+	color: var(--legal-petrol);
+	transition: background-color 0.3s var(--legal-ease), border-color 0.3s;
+}
+
+.met-legal .met-legal__body .met-legal-links .wp-block-button__link:hover {
+	background: var(--legal-card);
+	border-color: var(--legal-petrol);
+	color: var(--legal-petrol);
+}
+
+/* --------------------------------------------------------------------------
+   Focus
+   -------------------------------------------------------------------------- */
+.met-legal a:focus-visible,
+.met-legal button:focus-visible,
+.met-legal summary:focus-visible {
+	outline: 2px solid var(--legal-gold);
+	outline-offset: 3px;
+	border-radius: 6px;
+}
+
+/* --------------------------------------------------------------------------
+   Motion: only where the browser supports scroll-driven animation. Without it
+   everything simply shows, and the progress line stays at zero.
+   -------------------------------------------------------------------------- */
+@keyframes met-legal-rise {
+	from {
+		opacity: 0.001;
+		transform: translateY(18px);
+	}
+
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@keyframes met-legal-grow {
+	to {
+		transform: scaleX(1);
+	}
+}
+
+@supports (animation-timeline: view()) {
+	.met-legal .met-legal__sec {
+		animation: met-legal-rise linear both;
+		animation-timeline: view();
+		animation-range: entry 0% entry 180px;
+	}
+
+	.met-legal .met-legal__prog {
+		animation: met-legal-grow linear both;
+		animation-timeline: scroll(root);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html:has(.met-legal) {
+		scroll-behavior: auto;
+	}
+
+	.met-legal .met-legal__sec,
+	.met-legal .met-legal__prog {
+		animation: none;
+	}
+
+	.met-legal .met-legal__prog {
+		transform: none;
+		opacity: 0;
+	}
+
+	.met-legal .met-legal__tabs a,
+	.met-legal .met-legal__toc a,
+	.met-legal .met-legal__print,
+	.met-legal .met-legal__mtoc summary::after,
+	.met-legal .met-legal__body .met-legal-cards > *,
+	.met-legal .met-legal__body .met-legal-contact .wp-block-button__link,
+	.met-legal .met-legal__body .met-legal-links .wp-block-button__link {
+		transition: none;
+	}
+
+	.met-legal .met-legal__body .met-legal-cards > *:hover {
+		transform: none;
+	}
+}
+
+/* --------------------------------------------------------------------------
+   Below 1000px: one column, disclosure list, no print button
+   -------------------------------------------------------------------------- */
+@media (max-width: 1000px) {
+	.met-legal .met-legal__layout {
+		grid-template-columns: minmax(0, 1fr);
+		padding-top: 28px;
+		padding-bottom: 64px;
+	}
+
+	.met-legal.met-legal--no-toc .met-legal__layout {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.met-legal .met-legal__toc {
+		display: none;
+	}
+
+	.met-legal .met-legal__mtoc {
+		display: block;
+	}
+
+	.met-legal .met-legal__print {
+		display: none;
+	}
+}
+
+/* --------------------------------------------------------------------------
+   Phone
+   -------------------------------------------------------------------------- */
+@media (max-width: 600px) {
+	.met-legal .met-legal__bar-inner {
+		flex-wrap: nowrap;
+	}
+
+	.met-legal .met-legal__tabs {
+		display: flex;
+		flex: 1;
+		min-width: 0;
+	}
+
+	.met-legal .met-legal__tabs a {
+		flex: 1 1 0;
+		min-width: 0;
+		padding: 4px;
+		font-size: 13px;
+	}
+
+	.met-legal .met-legal__body .met-legal__intro > p:first-child,
+	.met-legal .met-legal__body > p:first-child {
+		font-size: 19px;
+	}
+
+	.met-legal .met-legal__body .met-legal__sec,
+	.met-legal .met-legal__body > h2 {
+		margin-top: 32px;
+		padding-top: 32px;
+	}
+
+	.met-legal .met-legal__body .met-legal-cards {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.met-legal .met-legal__body .met-legal-contact {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.met-legal .met-legal__body .met-legal-contact .wp-block-buttons {
+		grid-column: 1;
+		grid-row: auto;
+		width: 100%;
+		margin-top: 16px;
+	}
+}
+
+/* --------------------------------------------------------------------------
+   Print: title, date and text only
+   -------------------------------------------------------------------------- */
+@media print {
+	body.met-legal-page {
+		background: #fff;
+	}
+
+	body.met-legal-page .met-header,
+	body.met-legal-page .met-drawer,
+	body.met-legal-page .met-scrim,
+	body.met-legal-page .met-footer,
+	body.met-legal-page #site-header,
+	body.met-legal-page #site-footer,
+	body.met-legal-page footer,
+	body.met-legal-page #wpadminbar,
+	body.met-legal-page .met-to-top,
+	body.met-legal-page .met-legal__bar,
+	body.met-legal-page .met-legal__toc,
+	body.met-legal-page .met-legal__mtoc,
+	body.met-legal-page .met-hero__eyebrow,
+	body.met-legal-page .met-hero__desc {
+		display: none;
+	}
+
+	body.met-legal-page .met-view .met-hero {
+		padding: 0 0 12px;
+		background: none;
+		color: #000;
+	}
+
+	body.met-legal-page .met-view .met-hero::before {
+		display: none;
+	}
+
+	body.met-legal-page .met-view .met-hero__inner {
+		padding: 0;
+	}
+
+	body.met-legal-page .met-view .met-hero__title {
+		font-size: 26pt;
+		color: #000;
+	}
+
+	body.met-legal-page .met-legal .met-legal__meta,
+	body.met-legal-page .met-legal .met-legal__meta span {
+		color: #000;
+	}
+
+	body.met-legal-page .met-legal .met-hero__meta-sep {
+		background: #000;
+	}
+
+	.met-legal .met-legal__layout {
+		display: block;
+		padding: 0;
+	}
+
+	.met-legal .met-legal__body .met-legal__sec,
+	.met-legal .met-legal__body .met-legal-cards > * {
+		animation: none;
+		opacity: 1;
+		transform: none;
+	}
+
+	.met-legal .met-legal__body h2,
+	.met-legal .met-legal__body h3 {
+		break-after: avoid;
+	}
+
+	.met-legal .met-legal__body,
+	.met-legal .met-legal__body p,
+	.met-legal .met-legal__body li,
+	.met-legal .met-legal__body a:where(:not(.wp-block-button__link)) {
+		color: #000;
+	}
+
+	.met-legal .met-legal__body .met-legal-cards > * {
+		border: 1px solid #999;
+		background: none;
+	}
+
+	.met-legal .met-legal__body .met-legal-contact {
+		border: 1px solid #999;
+		background: none;
+		color: #000;
+	}
+
+	.met-legal .met-legal__body .met-legal-contact p,
+	.met-legal .met-legal__body .met-legal-contact p + p,
+	.met-legal .met-legal__body .met-legal-contact a:where(:not(.wp-block-button__link)) {
+		color: #000;
+	}
+
+	.met-legal .met-legal__body .met-legal-contact .wp-block-buttons,
+	.met-legal .met-legal__body .met-legal-links {
+		display: none;
+	}
+}

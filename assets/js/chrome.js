@@ -1,31 +1,13 @@
 /**
- * Header and drawer behaviour: collapse the utility bar on scroll, and drive the
- * mobile drawer (open/close, focus trap, Esc, body scroll lock, aria state).
- * Desktop dropdown/mega opening stays pure CSS (:hover / :focus-within) so it
- * works with JS off; this only adds the mobile layer and the scroll state.
+ * Mobile drawer behaviour (open/close, focus trap, Esc, body scroll lock, aria
+ * state). Desktop dropdown/mega opening stays pure CSS (:hover / :focus-within)
+ * so it works with JS off; this only adds the mobile layer. The sticky header
+ * needs no script: it never changes height (see chrome.css).
  *
  * Plain IIFE, no jQuery.
  */
 ( function () {
 	'use strict';
-
-	var header = document.getElementById( 'met-header' );
-
-	/* ----- Sticky header: collapse utility bar after scrolling ----- */
-	if ( header ) {
-		var ticking = false;
-		var applyScrollState = function () {
-			header.classList.toggle( 'is-scrolled', window.scrollY > 60 );
-			ticking = false;
-		};
-		window.addEventListener( 'scroll', function () {
-			if ( ! ticking ) {
-				window.requestAnimationFrame( applyScrollState );
-				ticking = true;
-			}
-		}, { passive: true } );
-		applyScrollState();
-	}
 
 	/* ----- Mobile drawer ----- */
 	var drawer = document.getElementById( 'met-drawer' );

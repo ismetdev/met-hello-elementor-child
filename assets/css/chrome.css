@@ -13,9 +13,38 @@
 /* --------------------------------------------------------------------------
    Header shell
    -------------------------------------------------------------------------- */
+:root {
+	--met-utility-h: 40px; /* height of the utility bar, fixed at every width */
+	--met-header-stuck: 73px; /* main bar 72px plus its 1px border: what stays on screen */
+	--met-adminbar-h: 0px;
+}
+
+/* Logged-in admin bar: fixed at 32px, 46px up to 782px, and not fixed at all up
+   to 600px (it scrolls away), so no offset there. */
+body.admin-bar {
+	--met-adminbar-h: var(--wp-admin--admin-bar--height, 32px);
+}
+
+@media (max-width: 782px) {
+	body.admin-bar {
+		--met-adminbar-h: var(--wp-admin--admin-bar--height, 46px);
+	}
+}
+
+@media (max-width: 600px) {
+	body.admin-bar {
+		--met-adminbar-h: 0px;
+	}
+}
+
+/* The header never changes height. It sticks with a negative top equal to the
+   utility bar, so the utility bar scrolls away with the page and only the main
+   bar stays. An earlier version collapsed the utility bar from JS at scrollY 60,
+   which made the document shorter, pushed scrollY back under 60 and looped (the
+   flicker, fixed in 1.17.0). */
 .met-header {
 	position: sticky;
-	top: 0;
+	top: calc(var(--met-adminbar-h) - var(--met-utility-h));
 	z-index: var(--wp--custom--z--header, 200);
 	font-family: var(--wp--preset--font-family--sans);
 }
@@ -23,12 +52,12 @@
 /* The sticky header would otherwise cover whatever an in-page anchor link jumps
    to. Loaded only with the chrome, so it never affects the parent header. */
 html {
-	scroll-padding-top: 120px;
+	scroll-padding-top: calc(120px + var(--met-adminbar-h));
 }
 
 @media (max-width: 819px) {
 	html {
-		scroll-padding-top: 80px;
+		scroll-padding-top: calc(80px + var(--met-adminbar-h));
 	}
 }
 
@@ -51,16 +80,15 @@ html {
 .met-header__utility {
 	background: var(--wp--preset--color--surface-deepest);
 	color: rgba(255, 255, 255, 0.72); /* text-on-dark at 72% */
-	height: 40px;
+	height: var(--met-utility-h);
 	overflow: hidden;
-	transition: height var(--wp--custom--motion--med, 280ms) var(--wp--custom--motion--ease, ease);
 }
 
 .met-header__utility-inner {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
-	height: 40px;
+	height: var(--met-utility-h);
 	font-size: 0.8rem;
 }
 
@@ -81,10 +109,6 @@ html {
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
-}
-
-.met-header.is-scrolled .met-header__utility {
-	height: 0;
 }
 
 /* Main bar */

@@ -80,6 +80,20 @@ Maintenance during WordPress updates (drop-in):
 
 == Changelog ==
 
+= 1.17.0 =
+* Fix: the header no longer flickers when the page rests at a small scroll
+  position (between about 50 and 120px). The utility bar used to shrink from
+  script, which changed the page height and undid itself. The header now keeps
+  one height: the utility bar scrolls away with the page and only the main bar
+  stays on screen. Also correct under the logged-in admin bar.
+* New: page template "Legal document" for the privacy policy, personal data
+  notice and terms of use. Sticky tab bar to the other legal pages, "On this
+  page" list built from the H2 headings, last updated date, reading time, print
+  button and print stylesheet. Block classes: met-legal-cards, met-legal-checks,
+  met-legal-contact, met-legal-links. Only Pages that pick the template change.
+* New: Pages can have an Excerpt (used as the subtitle of the Legal document
+  template).
+
 = 1.16.1 =
 * Fix: page titles and the text under them now start on the same left edge as the
   header logo, at every width. The standard hero used a narrow centred box.
