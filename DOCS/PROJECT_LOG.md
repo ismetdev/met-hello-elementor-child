@@ -20,9 +20,19 @@ transcripts, moved to the archive with those entries.
 
 ---
 
-## 2026-12-24: v1.15.1 Post editor canvas back to the WordPress default (branch, NOT released)
+## 2026-12-24: v1.16.0 Sitemap page, Page Hero font (branch, NOT released)
 
-Branch `fix/editor-canvas-1.15.1`. No tag or release until the owner approves. [D54](DECISIONS.md#d54).
+Branch `feat/sitemap-1.16.0`, from main at 1.15.1. No merge, tag or release until the owner approves. [D55](DECISIONS.md#d55).
+
+- **Sitemap.** `[met_sitemap]`, menu location "Sitemap page", `assets/css/sitemap.css`. Checked at 1440, 1280, 1024, 820, 600 and 390px: hero text, content and logo share one left edge, no horizontal scroll, every link 44px high or more. Draft and private pages and empty sections stay out. No menu and an empty menu give the search only. Search opens the normal results page.
+- **Page Hero font.** The one-line fix works: hero text is Geist on every Page Hero page. It also moves the hero text box, because the hero widths use `ch`. Local numbers at 1440px, before to after: Tenders, Contact, Board of Directors, Media inner box 638px at x=401 to 785px at x=328, text starts at 368 instead of 441. News and Announcements title wraps to one line instead of two, hero 374px to 311px high. At 390px the hero grows or shrinks by 1px (eyebrow line height). The owner decides if that is acceptable. Alternative if not: keep the wrapper font, set Geist on the text elements, and keep the old `ch` widths through a registered custom property.
+- **Test setup.** Local database and a temporary PHP server started by hand (Local was not running), a temporary admin user, test Pages and a test menu. All removed after.
+
+---
+
+## 2026-12-24: v1.15.1 Post editor canvas back to the WordPress default (released as v1.15.1)
+
+Branch `fix/editor-canvas-1.15.1`, merged, tag `v1.15.1`. [D54](DECISIONS.md#d54).
 
 - **Cause.** The editor iframe loaded `theme.json` `styles` and `layout`, and the parent's `editor-styles.css`. So a Post looked like the front end.
 - **Change.** `inc/editor.php`: for Posts only, drop those styles from the editor settings, and load core's classic layout stylesheet for the standard column. Version 1.15.1, readme changelog added.

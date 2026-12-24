@@ -80,6 +80,17 @@ Maintenance during WordPress updates (drop-in):
 
 == Changelog ==
 
+= 1.16.0 =
+* New: Sitemap page. The [met_sitemap] shortcode prints a search box and a list of
+  links read from the menu in the new "Sitemap page" menu location. A top level
+  item is a section heading, a child is a link, and a child with its own children
+  is a group heading. Menu items with the CSS class met-sector-education,
+  met-sector-property or met-sector-healthcare colour the group heading. Links to
+  pages or posts that are not published are left out. With no menu, visitors see
+  the search only. Loads its own stylesheet on that Page only.
+* Fix: the Page Hero text now uses Geist on every Page that has a Page Hero. It
+  fell back to the system font.
+
 = 1.15.1 =
 * Fix: the writing area of the Post editor in wp-admin looks like standard
   WordPress again: white background, default fonts, headings and link colours, and

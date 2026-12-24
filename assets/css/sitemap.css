@@ -1,0 +1,371 @@
+/*
+ * Sitemap page ([met_sitemap], inc/sitemap.php). Loaded on that Page only.
+ * Colours and sizes are set on purpose: Elementor and Hello Elementor set link,
+ * heading and font rules of their own, and they must not win here. See D55.
+ */
+
+body.met-sitemap-page {
+	background: #fff;
+}
+
+/* Hero: the text starts on the same left edge as the logo and the content. */
+body.met-sitemap-page .met-view .met-hero__inner,
+body.met-sitemap-page .met-view .page-hero-business__inner {
+	max-width: var(--container, 1280px);
+}
+
+/* Hero text rises in on load, the same timing as the Gallery page. */
+@keyframes met-sitemap-rise {
+	from {
+		opacity: 0;
+		transform: translate3d(0, 28px, 0);
+	}
+
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+body.met-sitemap-page .met-view .met-hero__inner > *,
+body.met-sitemap-page .met-view .page-hero-business__inner > * {
+	animation: met-sitemap-rise 0.9s cubic-bezier(0.28, 0.11, 0.32, 1) backwards;
+}
+
+body.met-sitemap-page .met-view .met-hero__inner > :nth-child(2),
+body.met-sitemap-page .met-view .page-hero-business__inner > :nth-child(2) {
+	animation-delay: 80ms;
+}
+
+body.met-sitemap-page .met-view .met-hero__inner > :nth-child(3),
+body.met-sitemap-page .met-view .page-hero-business__inner > :nth-child(3) {
+	animation-delay: 160ms;
+}
+
+/* Page body ---------------------------------------------------------------- */
+
+.met-sitemap,
+.met-sitemap * {
+	box-sizing: border-box;
+}
+
+.met-sitemap {
+	width: 100%;
+	background: #fff;
+	color: var(--ink, #0f1419);
+	font-family: var(--font-sans, "Geist", -apple-system, "Segoe UI", sans-serif);
+	font-size: 16px;
+	line-height: 1.5;
+}
+
+.met-sitemap .met-sitemap__inner {
+	width: 100%;
+	max-width: var(--container, 1280px);
+	margin: 0 auto;
+	padding: 0 var(--gutter, clamp(20px, 4vw, 40px)) 56px;
+}
+
+.met-sitemap .met-sitemap__title {
+	margin: 8px 0 0;
+	padding: 0;
+	font-family: inherit;
+	font-size: 20px;
+	font-weight: 600;
+	line-height: 1.4;
+	letter-spacing: 0;
+	color: var(--ink, #0f1419);
+	text-transform: none;
+}
+
+.met-sitemap .met-sitemap__group-title {
+	margin: 0;
+	padding: 11px 0 6px;
+	font-family: inherit;
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 1.4;
+	letter-spacing: 0;
+	color: var(--ink, #0f1419);
+	text-transform: none;
+}
+
+.met-sitemap .met-sitemap__group--education .met-sitemap__group-title {
+	color: var(--wp--preset--color--sector-education-text, #3f6b93);
+}
+
+.met-sitemap .met-sitemap__group--property .met-sitemap__group-title {
+	color: var(--wp--preset--color--accent-text, #85621e);
+}
+
+.met-sitemap .met-sitemap__group--healthcare .met-sitemap__group-title {
+	color: var(--wp--preset--color--sector-healthcare-text, #a3465f);
+}
+
+/* Search row and sections: a 200px heading column and the content. */
+.met-sitemap .met-sitemap__search,
+.met-sitemap .met-sitemap__section {
+	display: grid;
+	grid-template-columns: 200px minmax(0, 1fr);
+	column-gap: 32px;
+	margin: 0;
+	padding: 36px 0;
+	border: 0;
+	border-top: 1px solid rgba(15, 20, 25, 0.12);
+}
+
+.met-sitemap .met-sitemap__search {
+	padding-top: 56px;
+	border-top: 0;
+}
+
+.met-sitemap .met-sitemap__note {
+	margin: 0;
+	padding: 16px 0;
+	border-top: 1px solid rgba(15, 20, 25, 0.12);
+	font-size: 15px;
+	color: #5a6168;
+}
+
+.met-sitemap .met-sitemap__note a {
+	color: #0e3b40;
+	text-decoration: underline;
+}
+
+/* Search ------------------------------------------------------------------- */
+
+.met-sitemap .met-sitemap__search-body {
+	max-width: 640px;
+	min-width: 0;
+}
+
+.met-sitemap .met-sitemap__form {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
+}
+
+.met-sitemap .met-sitemap__sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+
+.met-sitemap .met-sitemap__field {
+	position: relative;
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.met-sitemap .met-sitemap__icon {
+	position: absolute;
+	top: 50%;
+	left: 14px;
+	width: 20px;
+	height: 20px;
+	transform: translateY(-50%);
+	color: #5a6168;
+	pointer-events: none;
+}
+
+.met-sitemap .met-sitemap__input {
+	display: block;
+	width: 100%;
+	height: 48px;
+	margin: 0;
+	padding: 0 16px 0 44px;
+	border: 1px solid #8a9096;
+	border-radius: 10px;
+	background: #fff;
+	box-shadow: none;
+	font-family: inherit;
+	font-size: 16px;
+	line-height: 1.5;
+	color: var(--ink, #0f1419);
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+.met-sitemap .met-sitemap__input::placeholder {
+	color: #646b72;
+	opacity: 1;
+}
+
+.met-sitemap .met-sitemap__button {
+	flex: 0 0 auto;
+	height: 48px;
+	margin: 0;
+	padding: 0 24px;
+	border: 1px solid #0e3b40;
+	border-radius: 999px;
+	background: #0e3b40;
+	box-shadow: none;
+	font-family: inherit;
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 1;
+	color: #fff;
+	cursor: pointer;
+	transition: background-color 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.met-sitemap .met-sitemap__button:hover {
+	background: #1a5258;
+	border-color: #1a5258;
+	color: #fff;
+}
+
+.met-sitemap .met-sitemap__help {
+	margin: 12px 0 0;
+	font-size: 15px;
+	line-height: 1.5;
+	color: #5a6168;
+}
+
+/* Links -------------------------------------------------------------------- */
+
+.met-sitemap .met-sitemap__links {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.met-sitemap .met-sitemap__links li {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.met-sitemap .met-sitemap__links--grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	column-gap: 20px;
+}
+
+.met-sitemap .met-sitemap__groups {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	column-gap: 20px;
+	align-items: start;
+}
+
+.met-sitemap .met-sitemap__group {
+	min-width: 0;
+}
+
+body .met-sitemap a.met-sitemap__link,
+body .met-sitemap a.met-sitemap__link:link,
+body .met-sitemap a.met-sitemap__link:visited {
+	display: flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 0;
+	font-family: inherit;
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 1.35;
+	letter-spacing: 0;
+	color: #0e3b40;
+	text-decoration: none;
+	text-wrap: balance;
+	background: none;
+	transition: color 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+body .met-sitemap a.met-sitemap__link:hover,
+body .met-sitemap a.met-sitemap__link:focus-visible {
+	color: #85621e;
+	text-decoration: none;
+}
+
+/* The underline grows from left to right on hover and keyboard focus. */
+.met-sitemap .met-sitemap__link > span {
+	padding-bottom: 2px;
+	background-image: linear-gradient(currentColor, currentColor);
+	background-repeat: no-repeat;
+	background-position: 0 100%;
+	background-size: 0 1.5px;
+	transition: background-size 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.met-sitemap .met-sitemap__link:hover > span,
+.met-sitemap .met-sitemap__link:focus-visible > span {
+	background-size: 100% 1.5px;
+}
+
+/* Focus ring --------------------------------------------------------------- */
+
+.met-sitemap a.met-sitemap__link:focus-visible,
+.met-sitemap .met-sitemap__input:focus-visible,
+.met-sitemap .met-sitemap__button:focus-visible {
+	outline: 2px solid var(--wp--preset--color--accent-text, #85621e);
+	outline-offset: 3px;
+}
+
+.met-sitemap .met-sitemap__input:focus-visible {
+	border-color: #0e3b40;
+}
+
+/* Left column links under a section heading ("Business overview"). */
+.met-sitemap .met-sitemap__links--lead {
+	margin-top: 0;
+}
+
+/* Tablet: heading above the links, two columns ----------------------------- */
+
+@media (max-width: 1000px) {
+	.met-sitemap .met-sitemap__inner {
+		padding-bottom: 56px;
+	}
+
+	.met-sitemap .met-sitemap__search,
+	.met-sitemap .met-sitemap__section {
+		grid-template-columns: minmax(0, 1fr);
+		row-gap: 8px;
+	}
+
+	.met-sitemap .met-sitemap__links--grid,
+	.met-sitemap .met-sitemap__groups {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.met-sitemap .met-sitemap__groups {
+		row-gap: 8px;
+	}
+}
+
+/* Phone: one column ---------------------------------------------------------- */
+
+@media (max-width: 600px) {
+	.met-sitemap .met-sitemap__links--grid,
+	.met-sitemap .met-sitemap__groups {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	body .met-sitemap a.met-sitemap__link,
+	body .met-sitemap a.met-sitemap__link:link,
+	body .met-sitemap a.met-sitemap__link:visited {
+		font-size: 17px;
+	}
+}
+
+/* Motion off ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+	body.met-sitemap-page .met-view .met-hero__inner > *,
+	body.met-sitemap-page .met-view .page-hero-business__inner > * {
+		animation: none;
+	}
+
+	.met-sitemap .met-sitemap__link > span,
+	body .met-sitemap a.met-sitemap__link,
+	.met-sitemap .met-sitemap__button {
+		transition: none;
+	}
+}

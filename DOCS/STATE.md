@@ -9,8 +9,8 @@ Last updated: 2026-12-24
 
 | | |
 |---|---|
-| Shipped version | **1.15.0**, tag `v1.15.0` (latest, 2026-12-24): album uploads stay WebP, Related stories, captions kept. Before it, 1.14.0 (event post layout) and 1.13.0 (gallery page and album page) |
-| Local version | **1.15.1** on branch `fix/editor-canvas-1.15.1`, NOT merged, tagged or released: the Post editor canvas is the WordPress default. See [D54](DECISIONS.md#d54) |
+| Shipped version | **1.15.1**, tag `v1.15.1` (latest, 2026-12-24): the Post editor canvas is the WordPress default. Before it, 1.15.0: album uploads stay WebP, Related stories, captions kept. Before it, 1.14.0 (event post layout) and 1.13.0 (gallery page and album page) |
+| Local version | **1.16.0** on branch `feat/sitemap-1.16.0`, NOT merged, tagged or released: Sitemap page (`[met_sitemap]`) and the Page Hero font. See [D55](DECISIONS.md#d55) |
 | Staging status | **v2.iiumholdings.com.my runs 1.12.3**, with Hello Elementor 3.5.2 and MetCPT 1.7.0. Header chrome on, footer toggle off (footer from Header Footer Elementor), homepage is an Elementor page as the front page. Presented to the Group MD/CEO on 2026-08-11 |
 | In progress | Nothing. The main site install is done by Web Engineer Main |
 | Main site | Live since November 2026 on this theme (1.12.6 plus the 21 Dec edits), Hello Elementor 3.5.2, MetCPT 1.8.0, WordPress 7.2, PHP 8.5.14. Gallery is Page 168 at `/gallery/` |

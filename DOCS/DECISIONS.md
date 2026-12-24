@@ -1482,3 +1482,22 @@ album pages are rebuilt without changing `grid`, `list` or `album` output.
 **Not changed.** Front end (the HTML of a single post, the post archive, search, gallery and home is the same with and without `inc/editor.php`, apart from the LiteSpeed time comment), Pages, other post types, the Elementor editor (it does not use the block editor settings), sidebar, toolbar, meta boxes, user preferences, plugins, block settings.
 
 **How to apply.** `inc/editor.php`. To give Posts the front end look again, delete the `require_once` line in `functions.php`.
+
+## D55: Sitemap page, and the Page Hero font <a id="d55"></a>
+
+**Date:** 2026-12-24. **Version:** 1.16.0.
+
+**Decision.**
+
+1. **`[met_sitemap]` reads a menu, not a list in code.** `inc/sitemap.php` registers the menu location `met-sitemap` ("Sitemap page"). The owner edits the page list in Appearance, Menus. Top level item: section heading (h2), its URL is ignored. Child: link. Child with children: group heading (h3, plain text) with those children as links. A child without children in a section that has groups is listed under the h2 in the left column ("Business overview"). The CSS classes `met-sector-education`, `met-sector-property` and `met-sector-healthcare` on a group item colour its heading with the theme.json presets `sector-education-text`, `accent-text` and `sector-healthcare-text`.
+2. **Hidden items.** A link to a page or post is skipped unless that item is published (private, draft, trashed are all skipped). Custom links and archive links are always shown. Sections and groups left empty are skipped. The status check is made on links only: a section or group heading is text, so its own URL and status do not matter.
+3. **No menu or an empty menu.** Visitors see the search only. Users who can `edit_theme_options` also see a short note with a link to the menu locations screen.
+4. **Markup.** Search row first (`role="search"`, GET to `home_url('/')`, field `s`, visible label hidden for sighted users, helper text through `aria-describedby`). The lists sit in `<nav aria-label="Sitemap">`, each section is a `<section aria-labelledby>`, ids carry an instance number so two shortcodes on one page do not clash. No JavaScript.
+5. **Loading.** `sitemap.css` loads only on a singular view that contains the shortcode (`met_hello_child_page_has_shortcode()`, which also reads the Elementor data). The same check adds the body class `met-sitemap-page`, which sets the hero inner `max-width` to `var(--container)` so the hero text starts on the content edge, as `body.met-gallery-page` does. Hero text rises in with the Gallery timing (0.9s, `cubic-bezier(.28,.11,.32,1)`, 80ms steps).
+6. **Link underline.** A 1.5px line drawn as a `background-image` on the link's inner `<span>`, `background-size` from `0` to `100%` over 0.35s, on hover and keyboard focus. Chosen over a pseudo element because it also works when the text wraps to two lines.
+7. **Side padding uses `var(--gutter)`, not fixed steps.** The brief gave 40px, 32px at 1000px and below, 20px at 600px and below. The header and footer use the token `clamp(20px, 4vw, 40px)`. Fixed steps would put the content up to 8px off the logo between about 650 and 1000px. The token gives one left edge at every width, and equals 40px, about 33px at 820px and 20px at 390px.
+8. **Page Hero font.** `.met-view.met-page-hero{font-family:var(--font-sans);}` in `theme.css`, as briefed. The wrapper was inheriting the system font. Known side effect: the hero's widths are in `ch` (inner 74ch, description 60ch), and `ch` depends on the font. With Geist the box is wider, so the hero text moves left and wraps less. Measured at 1440px, local site: inner 638px wide at x=401 before, 785px at x=328 after. See PROJECT_LOG 2026-12-24.
+
+**Why a menu.** The owner asked for a list that staff can change without a developer, and the footer and header already use menus the same way.
+
+**How to apply.** `inc/sitemap.php`, `assets/css/sitemap.css`, one rule in `assets/css/theme.css`.
