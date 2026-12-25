@@ -9,8 +9,8 @@ Last updated: 2026-12-25
 
 | | |
 |---|---|
-| Shipped version | **1.18.0**, tag `v1.18.0` (latest, 2026-12-25): Media listing layouts, Media details fields and the Programmes taxonomy ([D58](DECISIONS.md#d58)). Before it, 1.17.0 (header flicker fix, Legal document template), 1.16.1 (title and company page alignment), 1.16.0 (Sitemap page), 1.15.1 and 1.15.0 |
-| Local version | **1.18.0**, same as shipped |
+| Shipped version | **1.18.0**, tag `v1.18.0` (latest, 2026-12-25): Media listing layouts, Media details fields and the Programmes taxonomy ([D58](DECISIONS.md#d58)). 1.18.1 (PDF button in the press release hero, [D59](DECISIONS.md#d59)) is built on branch `feat/press-pdf-hero-1.18.1`, not released. Before it, 1.17.0 (header flicker fix, Legal document template), 1.16.1 (title and company page alignment), 1.16.0 (Sitemap page), 1.15.1 and 1.15.0 |
+| Local version | **1.18.1** on branch `feat/press-pdf-hero-1.18.1`, not tagged |
 | Staging status | **v2.iiumholdings.com.my runs 1.12.3**, with Hello Elementor 3.5.2 and MetCPT 1.7.0. Header chrome on, footer toggle off (footer from Header Footer Elementor), homepage is an Elementor page as the front page. Presented to the Group MD/CEO on 2026-08-11 |
 | In progress | Nothing. The main site install is done by Web Engineer Main |
 | Main site | Live since November 2026 on this theme (1.12.6 plus the 21 Dec edits), Hello Elementor 3.5.2, MetCPT 1.8.0, WordPress 7.2, PHP 8.5.14. Gallery is Page 168 at `/gallery/` |

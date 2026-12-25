@@ -116,6 +116,7 @@ while ( have_posts() ) :
 							<?php endif; ?>
 						</div>
 						<?php the_title( '<h1 class="post-hero__title">', '</h1>' ); ?>
+						<?php echo met_hello_child_media_hero_pdf( $met_post_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the helper. ?>
 					</div>
 
 					<?php if ( '' !== $met_hero_image ) : ?>

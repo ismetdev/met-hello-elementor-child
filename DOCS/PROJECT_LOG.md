@@ -20,6 +20,15 @@ transcripts, moved to the archive with those entries.
 
 ---
 
+## 2026-12-25: v1.18.1 PDF button in the press release hero (not released)
+
+[D59](DECISIONS.md#d59). Branch `feat/press-pdf-hero-1.18.1`.
+
+- **Change.** Press release posts with a valid PDF show the gold "Download PDF" button and the file size in the hero, and no PDF button at the end. Other posts: only whitespace differs in the HTML.
+- **Tested** at 1440, 1280, 820, 390, 360: no horizontal scroll, button 48px, below the title and inside the hero, left edge on the logo line, keyboard focus ring visible. Test posts and files were deleted afterwards.
+
+---
+
 ## 2026-12-25: v1.18.0 Media listings
 
 [D58](DECISIONS.md#d58). Branch `feat/media-listing-1.18.0`.

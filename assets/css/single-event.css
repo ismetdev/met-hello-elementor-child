@@ -791,3 +791,63 @@
 		transform: none;
 	}
 }
+
+/* Press release PDF button in the hero (1.18.1). Gold button as in the Business
+   page hero; the file size sits beside it in white. */
+.met-single .post-hero .post-hero__download {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px 16px;
+	margin-top: var(--space-6);
+}
+
+.met-single .post-hero a.post-hero__pdf {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-3);
+	min-height: 48px;
+	padding: 0 var(--space-6);
+	border: 1px solid var(--gold);
+	border-radius: 999px;
+	background: var(--gold);
+	font-size: var(--text-base);
+	font-weight: 600;
+	line-height: 1.2;
+	text-decoration: none;
+	color: var(--petrol-deep);
+	transition: background-color 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+.met-single .post-hero a.post-hero__pdf:hover {
+	background: var(--gold-soft);
+	border-color: var(--gold-soft);
+	color: var(--petrol-deep);
+	transform: translateY(-2px);
+}
+
+.met-single .post-hero a.post-hero__pdf:focus-visible {
+	outline: 3px solid #fff;
+	outline-offset: 3px;
+}
+
+.met-single .post-hero a.post-hero__pdf svg {
+	width: 18px;
+	height: 18px;
+	flex: none;
+}
+
+.met-single .post-hero .post-hero__pdf-size {
+	font-size: var(--text-sm);
+	color: rgba(255, 255, 255, 0.85);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.met-single .post-hero a.post-hero__pdf {
+		transition: none;
+	}
+
+	.met-single .post-hero a.post-hero__pdf:hover {
+		transform: none;
+	}
+}

@@ -80,6 +80,14 @@ Maintenance during WordPress updates (drop-in):
 
 == Changelog ==
 
+= 1.18.1 =
+* Change: on a Press Release post (category press-releases) that has a valid
+  PDF in "Media details", the "Download PDF" button now sits in the hero below
+  the title, gold on petrol, with the file size beside it (for example
+  "PDF, 236 KB"). It no longer repeats at the end of the post. The Source and
+  "Read the original report" block stays at the end. Posts without a PDF, and
+  posts in other categories, are unchanged.
+
 = 1.18.0 =
 * New: the four Media pages get a new listing. `[met_posts]` has three new
   layouts: `stories` (News and CSR: one lead story, then a three column grid),

@@ -1573,3 +1573,9 @@ Pages in the list: 921 Business, 7825 RISE2030, 148, 150, 152, 154, 156, 160, 16
 **Motion.** Slight image zoom on hover, one soft fade-up per tile, row or year (CSS scroll-driven, only inside `@supports (animation-timeline: view())`), none with `prefers-reduced-motion`. No script on the front end.
 
 **Not done on purpose.** The mockup's JS, sample text and image URLs are not copied. No content or database change on live.
+
+## D59: PDF button in the press release hero <a id="d59"></a>
+
+**Date:** 2026-12-25. **Version:** 1.18.1.
+
+A post that is in the press release category and has a valid `met_release_pdf` (an attachment of type application/pdf) shows "Download PDF" in the hero, below the title, and no PDF button at the end. `met_hello_child_media_pdf_in_hero()` decides both, so the button can never show twice or not at all. The category slug goes through `met_hello_child_map_category_slug( 'press-releases' )`, so a site with its own slug for press releases works. The Source line and "Read the original report" stay at the end. The button reuses the gold button of the Business page hero (gold fill, `--petrol-deep` text, 48px high, pill), with a white 3px focus ring. The size beside it is `size_format()` of the file on disk, rounded to KB under 1 MB and to one decimal in MB above; if the file cannot be read only "PDF" shows. The link name is "Download PDF: <post title> (opens in a new tab)", which contains the visible text. Posts without a PDF and posts in other categories print the same HTML as before (only a whitespace change).

@@ -294,6 +294,65 @@ function met_hello_child_media_details( $post_id ) {
 }
 
 /**
+ * True when the post is a press release that has a valid PDF. Only then the PDF
+ * button moves to the hero (1.18.1). The category slug goes through the site
+ * mapping, so a site with its own slug for press releases works too.
+ *
+ * @param int $post_id Post ID.
+ * @return bool
+ */
+function met_hello_child_media_pdf_in_hero( $post_id ) {
+	if ( 'post' !== get_post_type( $post_id ) ) {
+		return false;
+	}
+
+	$slug = function_exists( 'met_hello_child_map_category_slug' ) ? met_hello_child_map_category_slug( 'press-releases' ) : 'press-releases';
+	if ( ! has_category( $slug, $post_id ) ) {
+		return false;
+	}
+
+	$d = met_hello_child_media_details( $post_id );
+
+	return '' !== $d['pdf_url'];
+}
+
+/**
+ * The "Download PDF" button for the hero of a press release, with the file size.
+ * Returns '' unless the post is a press release with a valid PDF.
+ *
+ * @param int $post_id Post ID.
+ * @return string Escaped HTML.
+ */
+function met_hello_child_media_hero_pdf( $post_id ) {
+	if ( ! met_hello_child_media_pdf_in_hero( $post_id ) ) {
+		return '';
+	}
+
+	$d      = met_hello_child_media_details( $post_id );
+	$pdf_id = met_hello_child_media_sanitize_pdf( get_post_meta( $post_id, 'met_release_pdf', true ) );
+	$file   = $pdf_id ? get_attached_file( $pdf_id ) : '';
+	$bytes  = ( $file && is_readable( $file ) ) ? (int) filesize( $file ) : 0;
+	$size   = $bytes > 0 ? size_format( $bytes, $bytes < MB_IN_BYTES ? 0 : 1 ) : '';
+	$title  = wp_strip_all_tags( get_the_title( $post_id ) );
+	/* translators: %s: title of the press release. */
+	$aria = sprintf( __( 'Download PDF: %s (opens in a new tab)', 'met-hello-child' ), $title );
+	/* translators: %s: file size, for example 236 KB. */
+	$size_tx = '' !== $size ? sprintf( __( 'PDF, %s', 'met-hello-child' ), $size ) : __( 'PDF', 'met-hello-child' );
+
+	ob_start();
+	?>
+	<div class="post-hero__download">
+		<a class="post-hero__pdf" href="<?php echo esc_url( $d['pdf_url'] ); ?>" target="_blank" rel="noopener" aria-label="<?php echo esc_attr( $aria ); ?>">
+			<svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+			<?php esc_html_e( 'Download PDF', 'met-hello-child' ); ?>
+		</a>
+		<span class="post-hero__pdf-size"><?php echo esc_html( $size_tx ); ?></span>
+	</div>
+	<?php
+	return (string) ob_get_clean();
+}
+
+/**
  * The block at the end of a single post: the source line with a link to the
  * original report, and the PDF button. Returns '' when both are empty.
  *
@@ -302,6 +361,11 @@ function met_hello_child_media_details( $post_id ) {
  */
 function met_hello_child_media_single_extras( $post_id ) {
 	$d = met_hello_child_media_details( $post_id );
+
+	// A press release with a PDF shows the button in the hero instead (1.18.1).
+	if ( met_hello_child_media_pdf_in_hero( $post_id ) ) {
+		$d['pdf_url'] = '';
+	}
 
 	if ( '' === $d['url'] && '' === $d['pdf_url'] ) {
 		return '';
