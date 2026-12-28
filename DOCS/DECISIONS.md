@@ -1483,6 +1483,8 @@ album pages are rebuilt without changing `grid`, `list` or `album` output.
 
 **How to apply.** `inc/editor.php`. To give Posts the front end look again, delete the `require_once` line in `functions.php`.
 
+**Amended in 1.18.2:** the canvas now covers every post type, see [D60](DECISIONS.md#d60). "Posts only" above is no longer true.
+
 ## D55: Sitemap page, and the Page Hero font <a id="d55"></a>
 
 **Date:** 2026-12-24. **Version:** 1.16.0.
@@ -1579,3 +1581,22 @@ Pages in the list: 921 Business, 7825 RISE2030, 148, 150, 152, 154, 156, 160, 16
 **Date:** 2026-12-25. **Version:** 1.18.1.
 
 A post that is in the press release category and has a valid `met_release_pdf` (an attachment of type application/pdf) shows "Download PDF" in the hero, below the title, and no PDF button at the end. `met_hello_child_media_pdf_in_hero()` decides both, so the button can never show twice or not at all. The category slug goes through `met_hello_child_map_category_slug( 'press-releases' )`, so a site with its own slug for press releases works. The Source line and "Read the original report" stay at the end. The button reuses the gold button of the Business page hero (gold fill, `--petrol-deep` text, 48px high, pill), with a white 3px focus ring. The size beside it is `size_format()` of the file on disk, rounded to KB under 1 MB and to one decimal in MB above; if the file cannot be read only "PDF" shows. The link name is "Download PDF: <post title> (opens in a new tab)", which contains the visible text. Posts without a PDF and posts in other categories print the same HTML as before (only a whitespace change).
+
+## D60: the default editor canvas for every post type <a id="d60"></a>
+
+**Date:** 2026-12-28. **Version:** 1.18.2.
+
+**Problem.** D54 limited the default canvas to Posts. Pages, `metcpt_career`, `metcpt_tender` and `metcpt_event` still showed the cream background, Instrument Serif title, theme links and the 880px column.
+
+**Decision.** `inc/editor.php`, editor only:
+
+1. One helper, `met_hello_child_editor_canvas_applies( $post_type )`, is true for every post type except `wp_template`, `wp_template_part`, `wp_block` and `wp_navigation`. The settings filter and the stylesheet loader both call it, so they cannot drift apart.
+2. The settings filter runs only when the context name is `core/edit-post` and a post is set. The Site Editor (`core/edit-site`) and the widgets editor are not touched.
+3. The classic layout stylesheet loads on any block editor post screen where the helper is true.
+4. **Layout sizes are replaced, not removed.** D54 removed `contentSize` and `wideSize`. With no layout size the root layout is not constrained, and the Wide and Full alignments do nothing: a Wide Group measured 840px. Pages and the other types showed the same once their sizes were gone. The filter now sets `contentSize` 840px and `wideSize` 1100px, the classic WordPress widths. Wide measures 1100px and Full fills the canvas. This also repairs Posts, where Wide had been broken since 1.15.1.
+
+**Result (local, 1400px window).** Post (new and existing), Page, Career, Tender, Event: body white, text `rgb(0,0,0)`, system font 18px, h2 27px bold, column 840px, Wide 1100px, Full fills. Same with "Use theme styles" off. After the filter no `__unstableType` `theme` entry remains for these types. The colour preset still works in the canvas and the pickers keep the brand colours.
+
+**Not changed.** `theme.json`, the front end (home, post, page, tender, career HTML identical before and after), colour and font size presets, the Elementor editor, meta boxes, plugins.
+
+**How to apply.** `inc/editor.php`. To give one type its theme look back, return false from the helper for that type.

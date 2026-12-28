@@ -80,6 +80,14 @@ Maintenance during WordPress updates (drop-in):
 
 == Changelog ==
 
+= 1.18.2 =
+* Change: the block editor now shows the default WordPress canvas for every post
+  type opened in the normal post editor (Posts, Pages, Careers, Tenders, Events
+  and any other type), not Posts only. White background, system font, standard
+  centred column, Wide and Full width alignment working. The front end, the Site
+  Editor, the widgets editor and the Elementor editor are unchanged. The colour
+  and font size presets are kept. The rule lives in one helper in inc/editor.php.
+
 = 1.18.1 =
 * Change: on a Press Release post (category press-releases) that has a valid
   PDF in "Media details", the "Download PDF" button now sits in the hero below

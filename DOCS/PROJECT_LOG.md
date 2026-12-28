@@ -20,9 +20,19 @@ transcripts, moved to the archive with those entries.
 
 ---
 
-## 2026-12-25: v1.18.1 PDF button in the press release hero (not released)
+## 2026-12-28: v1.18.2 default editor canvas for every post type
 
-[D59](DECISIONS.md#d59). Branch `feat/press-pdf-hero-1.18.1`.
+[D60](DECISIONS.md#d60).
+
+- **Change.** `inc/editor.php`: one helper decides the post types, used by the settings filter and the stylesheet loader. Applies in `core/edit-post` for every type except `wp_template`, `wp_template_part`, `wp_block`, `wp_navigation`.
+- **Found while testing.** D54 removed the layout sizes, which broke Wide and Full alignment (Wide Group measured 840px, on Posts since 1.15.1). The filter now sets 840px and 1100px. Wide measures 1100px.
+- **Tested** on Post (new and existing), Page, Career, Tender, Event: white canvas, system font, 840px column, Wide and Full work, "Use theme styles" on and off. No theme entry left in `styles`. Front end HTML identical before and after for home, post, page, tender, career. No PHP notices.
+
+---
+
+## 2026-12-25: v1.18.1 PDF button in the press release hero (released)
+
+[D59](DECISIONS.md#d59). Released as `v1.18.1`.
 
 - **Change.** Press release posts with a valid PDF show the gold "Download PDF" button and the file size in the hero, and no PDF button at the end. Other posts: only whitespace differs in the HTML.
 - **Tested** at 1440, 1280, 820, 390, 360: no horizontal scroll, button 48px, below the title and inside the hero, left edge on the logo line, keyboard focus ring visible. Test posts and files were deleted afterwards.
